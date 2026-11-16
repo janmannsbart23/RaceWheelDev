@@ -1,0 +1,24 @@
+#pragma once
+#include <Arduino.h>
+#include "ITask.hpp"
+#include <ArduinoJson.h>
+#include "queue"
+
+class CWirelessTask : public ITask
+{
+
+public:
+    CWirelessTask();
+    virtual ~CWirelessTask();
+
+    void StartTask();
+
+private:
+    void Task();
+    static void StartTaskImpl(void *_this);
+    void ConnectToWiFi();
+    void StartAPMode();
+    void ComputeUDPData();
+
+    unsigned long _lastTimeUdpDataWasReceived;
+};

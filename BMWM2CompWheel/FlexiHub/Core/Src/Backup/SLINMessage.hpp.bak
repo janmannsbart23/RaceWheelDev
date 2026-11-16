@@ -1,0 +1,24 @@
+/*
+ * SLINMessage.hpp
+ *
+ *  Created on: Aug 19, 2021
+ *      Author: ThomasEnzmannZEROGmb
+ */
+
+#ifndef SRC_SLINMESSAGE_HPP_
+#define SRC_SLINMESSAGE_HPP_
+
+struct SLINMessage
+{
+    unsigned char    id;      //
+    unsigned char   MSGTYPE; //!< Type of the message
+    unsigned char   dlc;     //!< Data Length Code of the message (0..8)
+    unsigned char   data[8] = {0}; //!< Data of the message (DATA[0]..DATA[7])
+    unsigned char   ACTIVE;   // if active, msg will be sent
+    unsigned char   SLAVE_ID;   // for master requests
+    bool   isEnhancedChksum;
+};
+
+
+
+#endif /* SRC_SLINMESSAGE_HPP_ */

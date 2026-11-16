@@ -1,0 +1,11 @@
+# Build output - never commit compiler/linker artifacts, any project, any depth
+**/Debug/
+**/Release/
+**/.pio/
+
+/AdvancedGT3Wheel/ESP32/AdvancedGT3/.vscode/
+/AdvancedGT3Wheel/STM32/Debug/
+/AdvancedGT3Wheel/STM32/.settings/
+/BMWM2CompWheel/FlexiHub/Debug/
+# Bilder, GIFs und Zips aus den Claude-Sitzungen (nur lokal)
+/Claude outputs/

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "solid-craft": {
+      "command": "solidcraft-cli",
+      "args": ["mcp", "--connect", "127.0.0.1:27878"]
+    }
+  }
+}

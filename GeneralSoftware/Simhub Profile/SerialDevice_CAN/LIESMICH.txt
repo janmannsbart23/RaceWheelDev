@@ -1,0 +1,16 @@
+RaceWheel - SimHub Custom Serial Device: je CAN-Nachricht eine eigene Update message
+
+In SimHub unter Update messages fuer jede Datei          Inhalt                                        Frequenz
+CAN_0x201.js   Status, TC/ABS, Limiter/Box, Map, Flaggen, RPM % 20 Hz
+CAN_0x202.js   km/h, U/min, BBal, Position, Runde, Gang      30 Hz
+CAN_0x203.js   Reifendruck                                   2 Hz
+CAN_0x204.js   Bremstemperatur                               5 Hz
+CAN_0x205.js   Gas, Bremse                                   30 Hz
+CAN_0x206.js   Sprit (Runden, Liter), Luft-/Streckentemp.    2 Hz
+CAN_0x207.js   Delta zur Session-Bestzeit                    10 Hz
+CAN_0x208.js   letzte / schnellste Runde                     2 Hz
+CAN_0x20A.js   F1 25: ERS, DRS, Active Aero, Overtake (Display)   10 Hz
+CAN_0x20B.js   Reifentemperatur innen/Mitte/aussen (0x20B+0x20D)   2 Hz
+CAN_0x20C.js   aktueller Sektor fuer die Sektor-Deltas (Display)  10 Hz
+
+Die alte Datei ..\SerialDevice_CAN.txt (alle 8 Zeilen in einer Nachricht) wird nicht mehr gebraucht.

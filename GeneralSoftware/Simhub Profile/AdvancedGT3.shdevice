@@ -1,0 +1,1074 @@
+{
+  "InstanceId": "5abb8e05-2c47-434e-8cce-c44f97baf619",
+  "DeviceTypeID": "e17eb690-3be9-4767-93b9-c2ed2c4932ef_UserProject",
+  "Settings": {
+    "LEDS": {
+      "ledModuleSettings": {
+        "_LEDsBrightness": 100.0,
+        "_ButtonsBrightness": 100.0,
+        "_EncodersBrightness": 100.0,
+        "_MatrixBrightness": 100.0,
+        "ActionLowerMatrixBrightness": {},
+        "ActionLowerButtonsBrightness": {},
+        "ActionLowerEncodersBrightness": {},
+        "ActionLowerGlobalBrightness": {},
+        "ActionLowerLedsBrightness": {},
+        "ActionRaiseButtonsBrightness": {},
+        "ActionRaiseMatrixBrightness": {},
+        "ActionRaiseEncodersBrightness": {},
+        "ActionRaiseGlobalBrightness": {},
+        "ActionRaiseLedsBrightness": {},
+        "ButtonsBrightnessSteps": 2,
+        "MatrixBrightnessSteps": 2,
+        "EncodersBrightnessSteps": 2,
+        "GlobalBrightnessSteps": 2,
+        "LedsBrightnessSteps": 2,
+        "ActionNextButtonsColorPreset": {},
+        "ActionPreviousButtonsColorPreset": {},
+        "GlobalBrightnessPreset": {
+          "CurrentMode": 0,
+          "Brightness": 49.936575052854117,
+          "BrightnessSettings": {}
+        },
+        "MatrixBrightness": 100.0,
+        "LEDsBrightness": 100.0,
+        "ButtonsBrightness": 100.0,
+        "BrightnessChangeHint": true,
+        "EncodersBrightness": 100.0,
+        "LedModuleSettingsButtonsMode": 0,
+        "UseButtonsDefaultColors": true,
+        "ButtonsColorManager": {
+          "Presets": [
+            {
+              "Id": "8434c51d-50ad-4f0f-bf7f-e25ac4d97a78",
+              "CurrentColor": [
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White",
+                "White"
+              ]
+            },
+            {
+              "Id": "e0cdb69a-5f79-4ffd-82bd-70e2fc4bcc52",
+              "CurrentColor": [
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red",
+                "Red"
+              ]
+            },
+            {
+              "Id": "a9cca7d6-27db-4997-bfcd-4e686cafe1b1",
+              "CurrentColor": [
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green",
+                "Green"
+              ]
+            },
+            {
+              "Id": "73a52fbf-1303-4622-a856-11db7af1d459",
+              "CurrentColor": [
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue",
+                "Blue"
+              ]
+            }
+          ],
+          "ActivePresetId": "00000000-0000-0000-0000-000000000000"
+        },
+        "ConfigurablePhysicalMapper": {
+          "Map": []
+        },
+        "ConnectToSpecificDeviceSerial": false,
+        "ScreenAndLedsHasHub": false,
+        "RequestedSerialNumber": null,
+        "ForceRefreshWithNoChanges": false,
+        "IsEnabled": true,
+        "RGBMatrix": false,
+        "IndividualLEDsMode": 0,
+        "EnableRawLedModule": false
+      },
+      "leds": {
+        "LastGameProfiles": {
+          "fh6": "560d5ae2-8807-551b-aa4d-3483c83844e7"
+        },
+        "LastUsedProfile": "00000000-0000-0000-0000-000000000000",
+        "LastUsedProfileBuiltIn": "00000000-0000-0000-0000-000000000000",
+        "activeProfileId": "560d5ae2-8807-551b-aa4d-3483c83844e7",
+        "GlobalBrightness": 100.0,
+        "GlobalBrightnessPreset": {
+          "CurrentMode": 0,
+          "Brightness": 100.0,
+          "BrightnessSettings": {}
+        },
+        "SingleColorRenderMode": 0,
+        "AllOnExceptEffects_KeepOffOutOfGame": true,
+        "LightLedsOnBrightnessChange": true,
+        "ForcedLedCount": 15,
+        "ProfileSwitchingMode": 1,
+        "ProfilesCycleMode": 0,
+        "CurrentProfileGame": {
+          "Family": 1,
+          "CurrentGame": "FH6"
+        },
+        "Profiles": [
+          {
+            "CarChoices": [],
+            "UseStrictJSIsolation": false,
+            "EmbeddedJavascript": null,
+            "GlobalBrightness": 100.0,
+            "GlobalBrightnessPreset": {
+              "CurrentMode": 0,
+              "Brightness": 100.0,
+              "BrightnessSettings": {}
+            },
+            "LedContainers": [
+              {
+                "LedContainers": [
+                  {
+                    "BlinkDelay": 80,
+                    "Segments": [
+                      "1;10;Lime;1;#0000FF",
+                      "1;19;Lime;1;#0000FF",
+                      "1;27;Lime;1;#0000FF",
+                      "1;36;Lime;1;#0000FF",
+                      "1;44;Lime;1;#0000FF",
+                      "1;53;Yellow;1;#0000FF",
+                      "1;62;Yellow;1;#0000FF",
+                      "1;70;Yellow;1;#0000FF",
+                      "1;79;Yellow;1;#0000FF",
+                      "1;87;Red;1;#0000FF",
+                      "1;96;Red;1;#0000FF"
+                    ],
+                    "SegmentsCount": 11,
+                    "RpmMode": 1,
+                    "RelativeToRedline": true,
+                    "BlinkOnLastGear": false,
+                    "StartPosition": 4,
+                    "ContainerType": "RPMSegments",
+                    "Description": "Schaltlicht (gruen-gelb-rot, am Begrenzer blau blinkend)"
+                  },
+                  {
+                    "LedCount": 11,
+                    "Color1Alternate": "Blue",
+                    "Color2Alternate": "Red",
+                    "Color1SingleColor": "SteelBlue",
+                    "Color2SingleColor": "Black",
+                    "AlternateDelay": 300,
+                    "AlternateEnabled": true,
+                    "BlinkColor1Delay": 300,
+                    "LimiterBehavior": 0,
+                    "Alternate2BlanckBackground": true,
+                    "StartPosition": 4,
+                    "ContainerType": "Status.SpeedLimiterAnimation",
+                    "Description": "Pit-Limiter auf dem Schaltlicht"
+                  },
+                  {
+                    "LedContainers": [
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Lime",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 15,
+                        "ContainerType": "Status.AbsActive",
+                        "Description": "ABS aktiv"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Lime",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 17,
+                        "ContainerType": "Status.AbsActive",
+                        "Description": "ABS aktiv"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Lime",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "ContainerType": "Status.AbsActive",
+                        "Description": "ABS aktiv"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Lime",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 3,
+                        "ContainerType": "Status.AbsActive",
+                        "Description": "ABS aktiv"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Blue",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 15,
+                        "ContainerType": "Status.TCActive",
+                        "Description": "TC aktiv"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Blue",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 17,
+                        "ContainerType": "Status.TCActive",
+                        "Description": "TC aktiv"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Blue",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "ContainerType": "Status.TCActive",
+                        "Description": "TC aktiv"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Blue",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 3,
+                        "ContainerType": "Status.TCActive",
+                        "Description": "TC aktiv"
+                      }
+                    ],
+                    "ContainerType": "Base.Group",
+                    "Description": "TC/ABS aktiv"
+                  },
+                  {
+                    "LedContainers": [
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 3,
+                        "Color": "Lime",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 15,
+                        "ContainerType": "Flags.GreenFlag",
+                        "Description": "Gruene Flagge links"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 3,
+                        "Color": "White",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 15,
+                        "ContainerType": "Flags.WhiteFlag",
+                        "Description": "Weisse Flagge links"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 3,
+                        "Color": "Blue",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 300,
+                        "StartPosition": 15,
+                        "ContainerType": "Flags.BlueFlag",
+                        "Description": "Blaue Flagge links (blinkt)"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 3,
+                        "Color": "Yellow",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 300,
+                        "StartPosition": 15,
+                        "ContainerType": "Flags.YellowFlag",
+                        "Description": "Gelbe Flagge links (blinkt)"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 3,
+                        "Color": "Lime",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "ContainerType": "Flags.GreenFlag",
+                        "Description": "Gruene Flagge rechts"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 3,
+                        "Color": "White",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "ContainerType": "Flags.WhiteFlag",
+                        "Description": "Weisse Flagge rechts"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 3,
+                        "Color": "Blue",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 300,
+                        "ContainerType": "Flags.BlueFlag",
+                        "Description": "Blaue Flagge rechts (blinkt)"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 3,
+                        "Color": "Yellow",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 300,
+                        "ContainerType": "Flags.YellowFlag",
+                        "Description": "Gelbe Flagge rechts (blinkt)"
+                      }
+                    ],
+                    "ContainerType": "Base.Group",
+                    "Description": "Flaggen"
+                  },
+                  {
+                    "LedContainers": [
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Blue",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 15,
+                        "ContainerType": "StaticColor"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Red",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 16,
+                        "ContainerType": "StaticColor"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Blue",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 17,
+                        "ContainerType": "StaticColor"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Blue",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "ContainerType": "StaticColor"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Red",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 2,
+                        "ContainerType": "StaticColor"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Blue",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 3,
+                        "ContainerType": "StaticColor"
+                      }
+                    ],
+                    "ContainerType": "Groups.GameCarSpeedLimiterGroup",
+                    "Description": "Pit-Limiter an: Flaggen-LEDs blau-rot-blau"
+                  },
+                  {
+                    "LedContainers": [
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 3,
+                        "Color": "Red",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "DualBlinkTimingEnabled": true,
+                        "OffDelay": 100,
+                        "OnDelay": 200,
+                        "StartPosition": 15,
+                        "ContainerType": "Status.SpotterCarLeft",
+                        "Description": "Spotter links"
+                      },
+                      {
+                        "IdleColor": "Transparent",
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 3,
+                        "Color": "Red",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "DualBlinkTimingEnabled": true,
+                        "OffDelay": 100,
+                        "OnDelay": 200,
+                        "ContainerType": "Status.SpotterCarRight",
+                        "Description": "Spotter rechts"
+                      }
+                    ],
+                    "ContainerType": "Base.Group",
+                    "Description": "Spotter (links/rechts)"
+                  }
+                ],
+                "ContainerType": "Groups.GameRunningGroup"
+              },
+              {
+                "LedContainers": [
+                  {
+                    "ContentFormula": {
+                      "JSExt": 0,
+                      "Interpreter": 1,
+                      "Expression": "\nfunction hx(v){ v=Math.max(0,Math.min(255,Math.round(v))); return (v<16?'0':'')+v.toString(16); }\nfunction rgb(r,g,b){ return '#'+hx(r)+hx(g)+hx(b); }\nfunction hsv(h,s,v){ h=((h%360)+360)%360/60; var i=Math.floor(h), f=h-i;\n  var p=v*(1-s), q=v*(1-s*f), u=v*(1-s*(1-f));\n  switch(i){case 0:return rgb(v,u,p);case 1:return rgb(q,v,p);case 2:return rgb(p,v,u);\n            case 3:return rgb(p,q,v);case 4:return rgb(u,p,v);default:return rgb(v,p,q);} }\n\n// Leerlauf-Effekt Telemetrie: Scanner (Kometenschweif) auf dem Schaltlicht, Flaggen atmen gegenphasig,\n// Beschriftung (falls vorhanden) atmet langsam weiss. Reihenfolge: Flaggen rechts, Schaltlicht, Flaggen links, Titel\nvar t = Date.now();\nvar n = 11, nt = 0;\nvar out = [];\nvar bl = (Math.sin(t/900)+1)/2, br = (Math.sin(t/900+Math.PI)+1)/2;\nfunction flag(b){ var k=0.08+0.92*b; return rgb(120*k, 0, 255*k); }\nfor (var i=0;i<3;i++) out.push(flag(br));\nvar period = 2400, ph = (t % period)/period;\nvar pos = ph < 0.5 ? ph*2*(n-1) : (1-ph)*2*(n-1);\nfor (var i=0;i<n;i++){\n  var d = Math.abs(i-pos);\n  var v = Math.max(0, 1-d/2.2);\n  v = v*v;\n  out.push(rgb(40*v + 200*v*v*v, 140*v + 115*v*v*v, 255*v));\n}\nfor (var i=0;i<3;i++) out.push(flag(bl));\nvar w = 0.15 + 0.35*(Math.sin(t/2000)+1)/2;\nfor (var i=0;i<nt;i++) out.push(rgb(255*w, 255*w, 255*w));\nreturn out;\n"
+                    },
+                    "LedCount": 17,
+                    "ContainerType": "ScriptedContent",
+                    "Description": "Leerlauf: Scanner + Flaggen atmen"
+                  }
+                ],
+                "ContainerType": "Groups.GameNotRunningGroup",
+                "Description": "Kein Spiel: Leerlauf-Effekt"
+              }
+            ],
+            "TestLedsGameData": {
+              "CarModel": null,
+              "CarId": null,
+              "CarChoice": {
+                "CarId": null,
+                "CarModel": null,
+                "GameCode": null,
+                "IsSet": false
+              },
+              "GearEx": 0,
+              "FuelMax": 100.0,
+              "RPMSMax": 10000.0,
+              "TurboMax": 3.5,
+              "TurnIndicatorLeftEnabled": false,
+              "TurnIndicatorRightEnabled": false,
+              "SessionBestDeltaEx": 0.0,
+              "AllTimeBestDeltaEx": 0.0,
+              "DRSEnabled": false,
+              "DRSAvailable": false,
+              "MaxRpm": 10000.0,
+              "GameRunning": true,
+              "Brake": 0.0,
+              "GameName": null,
+              "Fuel": 0.0,
+              "RPMPercent": 0.0,
+              "RPMRedlineReached": false,
+              "SpeedKmh": 0.0,
+              "SpeedMph": 0.0,
+              "Turbo": 0.0,
+              "TurboPercent": 0.0,
+              "Gear": "N",
+              "IsInPitLane": false,
+              "PitLimiterOn": false,
+              "AbsEnabled": false,
+              "AbsActive": false,
+              "TCEnabled": false,
+              "TCActive": false,
+              "LowFuelAlert": false,
+              "SpotterCarLeft": false,
+              "SpotterCarRight": false,
+              "BlackFlag": false,
+              "YellowFlag": false,
+              "WhiteFlag": false,
+              "BlueFlag": false,
+              "GreenFlag": false,
+              "CarStartedTime": "0001-01-01T00:00:00",
+              "SessionBestDelta": 0.0,
+              "AllTimeBestDelta": 0.0
+            },
+            "UseProfileBrightness": false,
+            "LastLoaded": "0001-01-01T00:00:00",
+            "Name": "RaceWheel BasicGT3 - Telemetrie mit Leerlauf-Effekt",
+            "ProfileId": "560d5ae2-8807-551b-aa4d-3483c83844e7",
+            "GameCode": null,
+            "CarChoice": null
+          }
+        ],
+        "UseBuiltInProfiles": false
+      },
+      "buttons": {
+        "LastGameProfiles": {
+          "fh6": "32e40b1b-f5c7-5e3d-8db1-56fd2a2dc551"
+        },
+        "LastUsedProfile": "00000000-0000-0000-0000-000000000000",
+        "LastUsedProfileBuiltIn": "00000000-0000-0000-0000-000000000000",
+        "activeProfileId": "32e40b1b-f5c7-5e3d-8db1-56fd2a2dc551",
+        "GlobalBrightness": 100.0,
+        "GlobalBrightnessPreset": {
+          "CurrentMode": 0,
+          "Brightness": 100.0,
+          "BrightnessSettings": {}
+        },
+        "SingleColorRenderMode": 0,
+        "AllOnExceptEffects_KeepOffOutOfGame": true,
+        "LightLedsOnBrightnessChange": true,
+        "ForcedLedCount": 27,
+        "ProfileSwitchingMode": 1,
+        "ProfilesCycleMode": 0,
+        "CurrentProfileGame": {
+          "Family": 1,
+          "CurrentGame": "FH6"
+        },
+        "Profiles": [
+          {
+            "CarChoices": [],
+            "UseStrictJSIsolation": false,
+            "EmbeddedJavascript": null,
+            "GlobalBrightness": 100.0,
+            "GlobalBrightnessPreset": {
+              "CurrentMode": 0,
+              "Brightness": 100.0,
+              "BrightnessSettings": {}
+            },
+            "LedContainers": [
+              {
+                "LedContainers": [
+                  {
+                    "LedContainers": [
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "Red",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 2,
+                        "ContainerType": "StaticColor",
+                        "Description": "leftButtonsTop[0]"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "255, 112, 0",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 3,
+                        "ContainerType": "StaticColor",
+                        "Description": "leftButtonsTop[1]"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "0, 96, 255",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 4,
+                        "ContainerType": "StaticColor",
+                        "Description": "leftButtonsTop[2]"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "176, 0, 255",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 5,
+                        "ContainerType": "StaticColor",
+                        "Description": "leftButtonsTop[3]"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "0, 224, 255",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 6,
+                        "ContainerType": "StaticColor",
+                        "Description": "leftButtonsTop[4]"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "White",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 23,
+                        "ContainerType": "StaticColor",
+                        "Description": "rightButtonsTop[0]"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "255, 0, 160",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 24,
+                        "ContainerType": "StaticColor",
+                        "Description": "rightButtonsTop[1]"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "128, 255, 0",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 25,
+                        "ContainerType": "StaticColor",
+                        "Description": "rightButtonsTop[2]"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "255, 192, 0",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 26,
+                        "ContainerType": "StaticColor",
+                        "Description": "rightButtonsTop[3]"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 1,
+                        "Color": "255, 80, 128",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 27,
+                        "ContainerType": "StaticColor",
+                        "Description": "rightButtonsTop[4]"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 8,
+                        "Color": "0, 255, 144",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 7,
+                        "ContainerType": "StaticColor",
+                        "Description": "leftJoystick"
+                      },
+                      {
+                        "IdleBlinkingColor": "Transparent",
+                        "EnableIdleBlinking": false,
+                        "LedCount": 8,
+                        "Color": "64, 64, 255",
+                        "BlinkingColor": "Transparent",
+                        "BlinkEnabled": true,
+                        "BlinkDelay": 0,
+                        "StartPosition": 15,
+                        "ContainerType": "StaticColor",
+                        "Description": "rightJoystick"
+                      }
+                    ],
+                    "ContainerType": "Base.Group",
+                    "Description": "Grundfarben (jede Taste eigene Farbe)"
+                  },
+                  {
+                    "LedContainers": [
+                      {
+                        "LedContainers": [
+                          {
+                            "IdleBlinkingColor": "Transparent",
+                            "EnableIdleBlinking": false,
+                            "LedCount": 1,
+                            "Color": "Yellow",
+                            "BlinkingColor": "Transparent",
+                            "BlinkEnabled": true,
+                            "BlinkDelay": 250,
+                            "StartPosition": 23,
+                            "ContainerType": "StaticColor",
+                            "Description": "Boxengasse ohne Limiter: Warnung"
+                          }
+                        ],
+                        "ContainerType": "Groups.GameCarInPitLaneGroup",
+                        "Description": "In der Boxengasse"
+                      },
+                      {
+                        "LedContainers": [
+                          {
+                            "IdleBlinkingColor": "Transparent",
+                            "EnableIdleBlinking": false,
+                            "LedCount": 1,
+                            "Color": "Lime",
+                            "BlinkingColor": "Transparent",
+                            "BlinkEnabled": true,
+                            "BlinkDelay": 0,
+                            "StartPosition": 23,
+                            "ContainerType": "StaticColor",
+                            "Description": "Limiter an"
+                          }
+                        ],
+                        "ContainerType": "Groups.GameCarSpeedLimiterGroup",
+                        "Description": "Limiter an"
+                      }
+                    ],
+                    "ContainerType": "Base.Group",
+                    "Description": "Pit-Limiter-Taste"
+                  }
+                ],
+                "ContainerType": "Groups.GameRunningGroup",
+                "Description": "Im Spiel"
+              },
+              {
+                "LedContainers": [
+                  {
+                    "ContentFormula": {
+                      "JSExt": 0,
+                      "Interpreter": 1,
+                      "Expression": "\nfunction hx(v){ v=Math.max(0,Math.min(255,Math.round(v))); return (v<16?'0':'')+v.toString(16); }\nfunction rgb(r,g,b){ return '#'+hx(r)+hx(g)+hx(b); }\nfunction hsv(h,s,v){ h=((h%360)+360)%360/60; var i=Math.floor(h), f=h-i;\n  var p=v*(1-s), q=v*(1-s*f), u=v*(1-s*(1-f));\n  switch(i){case 0:return rgb(v,u,p);case 1:return rgb(q,v,p);case 2:return rgb(p,v,u);\n            case 3:return rgb(p,q,v);case 4:return rgb(u,p,v);default:return rgb(v,p,q);} }\n\n// Leerlauf-Effekt Tasten: Regenbogen-Welle von links nach rechts, jede Taste atmet leicht versetzt.\n// Joystick-Ringe: ein Lichtpunkt kreist in der Farbe der Welle. Beschriftung: weiss, atmet langsam.\nvar t = Date.now();\nvar it = [[0, 0, 0], [1, 208, 0], [1, 256, 1], [1, 303, 2], [1, 330, 3], [1, 319, 4], [2, 282, 0], [2, 303, 1], [2, 312, 2], [2, 303, 3], [2, 282, 4], [2, 261, 5], [2, 252, 6], [2, 261, 7], [2, 719, 0], [2, 740, 1], [2, 749, 2], [2, 740, 3], [2, 719, 4], [2, 698, 5], [2, 689, 6], [2, 698, 7], [1, 678, 0], [1, 667, 1], [1, 694, 2], [1, 741, 3], [1, 790, 4]];   // je SimHub-Taste: [Art, x, Ring-Index]; Art 0 = Platzhalter, 1 = Taste, 2 = Ring, 3 = Titel\nvar out = [];\nfor (var i=0;i<it.length;i++){\n  var a = it[i][0], x = it[i][1], k = it[i][2];\n  if (a === 0) { out.push('#000000'); continue; }\n  var hue = t/25 + x*0.45;\n  if (a === 2) {\n    var pos = (t/110) % 8;\n    var d = Math.abs(k-pos); d = Math.min(d, 8-d);\n    var v = Math.max(0.06, 1-d/1.6);\n    out.push(hsv(hue, 1, 230*v*v));\n    continue;\n  }\n  if (a === 3) {\n    var w = 0.15 + 0.35*(Math.sin(t/2000)+1)/2;\n    out.push(rgb(255*w, 255*w, 255*w));\n    continue;\n  }\n  var b = 0.25 + 0.75*(Math.sin(t/1400 - x/120)+1)/2;\n  out.push(hsv(hue, 1, 220*b));\n}\nreturn out;\n"
+                    },
+                    "LedCount": 27,
+                    "ContainerType": "ScriptedContent",
+                    "Description": "Leerlauf: Regenbogen-Welle"
+                  }
+                ],
+                "ContainerType": "Groups.GameNotRunningGroup",
+                "Description": "Kein Spiel: Leerlauf-Effekt"
+              }
+            ],
+            "TestLedsGameData": {
+              "CarModel": null,
+              "CarId": null,
+              "CarChoice": {
+                "CarId": null,
+                "CarModel": null,
+                "GameCode": null,
+                "IsSet": false
+              },
+              "GearEx": 0,
+              "FuelMax": 100.0,
+              "RPMSMax": 10000.0,
+              "TurboMax": 3.5,
+              "TurnIndicatorLeftEnabled": false,
+              "TurnIndicatorRightEnabled": false,
+              "SessionBestDeltaEx": 0.0,
+              "AllTimeBestDeltaEx": 0.0,
+              "DRSEnabled": false,
+              "DRSAvailable": false,
+              "MaxRpm": 10000.0,
+              "GameRunning": true,
+              "Brake": 0.0,
+              "GameName": null,
+              "Fuel": 0.0,
+              "RPMPercent": 0.0,
+              "RPMRedlineReached": false,
+              "SpeedKmh": 0.0,
+              "SpeedMph": 0.0,
+              "Turbo": 0.0,
+              "TurboPercent": 0.0,
+              "Gear": "N",
+              "IsInPitLane": false,
+              "PitLimiterOn": false,
+              "AbsEnabled": false,
+              "AbsActive": false,
+              "TCEnabled": false,
+              "TCActive": false,
+              "LowFuelAlert": false,
+              "SpotterCarLeft": false,
+              "SpotterCarRight": false,
+              "BlackFlag": false,
+              "YellowFlag": false,
+              "WhiteFlag": false,
+              "BlueFlag": false,
+              "GreenFlag": false,
+              "CarStartedTime": "0001-01-01T00:00:00",
+              "SessionBestDelta": 0.0,
+              "AllTimeBestDelta": 0.0
+            },
+            "UseProfileBrightness": false,
+            "LastLoaded": "0001-01-01T00:00:00",
+            "Name": "RaceWheel AdvancedGT3 - Tasten mit Leerlauf-Effekt",
+            "ProfileId": "32e40b1b-f5c7-5e3d-8db1-56fd2a2dc551",
+            "GameCode": null,
+            "CarChoice": null
+          }
+        ],
+        "UseBuiltInProfiles": false
+      },
+      "encoders": null,
+      "matrix": null,
+      "raw": {
+        "LastGameProfiles": {},
+        "LastUsedProfile": "00000000-0000-0000-0000-000000000000",
+        "LastUsedProfileBuiltIn": "00000000-0000-0000-0000-000000000000",
+        "activeProfileId": "7b6ad919-d447-4be0-a14b-94cc07e367e6",
+        "GlobalBrightness": 100.0,
+        "GlobalBrightnessPreset": {
+          "CurrentMode": 0,
+          "Brightness": 100.0,
+          "BrightnessSettings": {}
+        },
+        "SingleColorRenderMode": 0,
+        "AllOnExceptEffects_KeepOffOutOfGame": true,
+        "LightLedsOnBrightnessChange": true,
+        "ForcedLedCount": 91,
+        "ProfileSwitchingMode": 1,
+        "ProfilesCycleMode": 0,
+        "CurrentProfileGame": {
+          "Family": 1,
+          "CurrentGame": "FH6"
+        },
+        "Profiles": [
+          {
+            "CarChoices": [],
+            "UseStrictJSIsolation": false,
+            "EmbeddedJavascript": null,
+            "GlobalBrightness": 100.0,
+            "GlobalBrightnessPreset": {
+              "CurrentMode": 0,
+              "Brightness": 100.0,
+              "BrightnessSettings": {}
+            },
+            "LedContainers": [],
+            "TestLedsGameData": {
+              "CarModel": null,
+              "CarId": null,
+              "CarChoice": {
+                "CarId": null,
+                "CarModel": null,
+                "GameCode": null,
+                "IsSet": false
+              },
+              "GearEx": 0,
+              "FuelMax": 100.0,
+              "RPMSMax": 10000.0,
+              "TurboMax": 3.5,
+              "TurnIndicatorLeftEnabled": false,
+              "TurnIndicatorRightEnabled": false,
+              "SessionBestDeltaEx": 0.0,
+              "AllTimeBestDeltaEx": 0.0,
+              "DRSEnabled": false,
+              "DRSAvailable": false,
+              "MaxRpm": 10000.0,
+              "GameRunning": false,
+              "Brake": 0.0,
+              "GameName": null,
+              "Fuel": 0.0,
+              "RPMPercent": 0.0,
+              "RPMRedlineReached": false,
+              "SpeedKmh": 0.0,
+              "SpeedMph": 0.0,
+              "Turbo": 0.0,
+              "TurboPercent": 0.0,
+              "Gear": "N",
+              "IsInPitLane": false,
+              "PitLimiterOn": false,
+              "AbsEnabled": false,
+              "AbsActive": false,
+              "TCEnabled": false,
+              "TCActive": false,
+              "LowFuelAlert": false,
+              "SpotterCarLeft": false,
+              "SpotterCarRight": false,
+              "BlackFlag": false,
+              "YellowFlag": false,
+              "WhiteFlag": false,
+              "BlueFlag": false,
+              "GreenFlag": false,
+              "CarStartedTime": "0001-01-01T00:00:00",
+              "SessionBestDelta": 0.0,
+              "AllTimeBestDelta": 0.0
+            },
+            "UseProfileBrightness": false,
+            "LastLoaded": "0001-01-01T00:00:00",
+            "Name": "Default Profile",
+            "ProfileId": "7b6ad919-d447-4be0-a14b-94cc07e367e6",
+            "GameCode": null,
+            "CarChoice": null
+          }
+        ],
+        "UseBuiltInProfiles": false
+      }
+    }
+  },
+  "ExtensionSettings": {},
+  "CustomName": null,
+  "AutomaticName": null,
+  "DeviceTypeName": "JLE RaceWheel AdvancedGT3",
+  "CustomPicture": null,
+  "Enabled": true,
+  "SuspendWhenMonitorIsOff": true,
+  "LastStandardDevicePreset": null
+}

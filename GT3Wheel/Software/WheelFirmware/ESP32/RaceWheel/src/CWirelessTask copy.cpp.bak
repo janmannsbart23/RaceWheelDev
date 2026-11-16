@@ -1,0 +1,197 @@
+#include "CWirelessTask.hpp"
+#include <Arduino.h>
+
+#include <WiFi.h>
+#include <WiFiUdp.h>
+#include <WiFiMulti.h>
+#include <ESPmDNS.h>
+#include <ArduinoOTA.h>
+#include "CDataPool.hpp"
+
+#define HOSTNAME "RaceWheel"
+#define UDP_DATA_TIMEOUT 4000
+
+WiFiMulti wifiMulti;
+// UDP-Konfigurationsdaten
+const unsigned int localUdpPort = 12345; // Der Port, auf dem der ESP32 hört
+char incomingPacket[255];                // Puffer für eingehende Pakete
+WiFiUDP udp;
+
+CWirelessTask::CWirelessTask()
+{
+    _lastTimeUdpDataWasReceived = 0;
+}
+
+CWirelessTask::~CWirelessTask()
+{
+}
+
+void CWirelessTask::StartTask()
+{
+    xTaskCreatePinnedToCore(this->StartTaskImpl, "wifi", 12288, this, 1, NULL, 0);
+}
+
+void CWirelessTask::ComputeUDPData()
+{
+    int packetSize = udp.parsePacket();
+    if (packetSize)
+    {
+        // Daten empfangen
+        int len = udp.read(incomingPacket, 256);
+        if (len > 0)
+        {
+            incomingPacket[len] = 0;
+        }
+
+        // JSON-Daten parsen
+        DynamicJsonDocument doc(256); // Größe nach Bedarf anpassen
+        DeserializationError error = deserializeJson(doc, incomingPacket);
+
+        if (error)
+        {
+            Serial.print("Fehler beim Parsen: ");
+            Serial.println(error.c_str());
+            return;
+        }
+
+        CDataPool::Instance()->SetData(RPM, doc["rpm"]);
+        CDataPool::Instance()->SetData(GEAR, doc["gear"]);
+        CDataPool::Instance()->SetData(SPEED, doc["speed"]);
+        CDataPool::Instance()->SetData(LIMITER, doc["limiter"]);
+        CDataPool::Instance()->SetData(FLAG_BLACK, doc["f_black"]);
+        CDataPool::Instance()->SetData(FLAG_BLUE, doc["f_blue"]);
+        CDataPool::Instance()->SetData(FLAG_CHECKERED, doc["f_checkered"]);
+        CDataPool::Instance()->SetData(FLAG_GREEN, doc["f_green"]);
+        CDataPool::Instance()->SetData(FLAG_WHITE, doc["f_white"]);
+        CDataPool::Instance()->SetData(FLAG_YELLOW, doc["f_yellow"]);
+        CDataPool::Instance()->SetData(TC_ACTIVE, doc["tcActive"]);
+        CDataPool::Instance()->SetData(TC_LEVEL, doc["tcLevel"]);
+        CDataPool::Instance()->SetData(ABS_ACTIVE, doc["absActive"]);
+        CDataPool::Instance()->SetData(ABS_LEVEL, doc["absLevel"]);
+        CDataPool::Instance()->SetData(IS_WS_CONNECTED, true);
+        _lastTimeUdpDataWasReceived = millis();
+    }
+}
+
+void CWirelessTask::Task()
+{
+    WiFi.setHostname(HOSTNAME);
+    wifiMulti.addAP(WIFI_SSID, WIFI_PASSWORD);
+
+    WiFi.mode(WIFI_STA);
+    WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE, INADDR_NONE);
+
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    Serial.print("Connecting to WiFi...");
+    while (WiFi.status() != WL_CONNECTED)
+    {
+        Serial.print('.');
+        delay(1000);
+    }
+
+    // Print ESP Local IP Address
+    Serial.println(WiFi.localIP());
+
+    ArduinoOTA.setHostname("Racewheel");
+
+    // No authentication by default
+    ArduinoOTA.setPassword(OTA_PASSWORD);
+
+    ArduinoOTA
+        .onStart([]()
+                 {
+      String type;
+      if (ArduinoOTA.getCommand() == U_FLASH) {
+        type = "sketch";
+      } else {  // U_SPIFFS
+        type = "filesystem";
+      }
+
+      // NOTE: if updating SPIFFS this would be the place to unmount SPIFFS using SPIFFS.end()
+      Serial.println("Start updating " + type); })
+        .onEnd([]()
+               { Serial.println("\nEnd"); })
+        .onProgress([](unsigned int progress, unsigned int total)
+                    { Serial.printf("Progress: %u%%\r", (progress / (total / 100))); })
+        .onError([](ota_error_t error)
+                 {
+      Serial.printf("Error[%u]: ", error);
+      if (error == OTA_AUTH_ERROR) {
+        Serial.println("Auth Failed");
+      } else if (error == OTA_BEGIN_ERROR) {
+        Serial.println("Begin Failed");
+      } else if (error == OTA_CONNECT_ERROR) {
+        Serial.println("Connect Failed");
+      } else if (error == OTA_RECEIVE_ERROR) {
+        Serial.println("Receive Failed");
+      } else if (error == OTA_END_ERROR) {
+        Serial.println("End Failed");
+      } });
+
+    ArduinoOTA.begin();
+
+    //udp.begin(localUdpPort);
+
+    while (1)
+    {
+        CDataPool::Instance()->SetData(SYSTEM_WIFI_STATE, wifiMulti.run());
+
+        if (CDataPool::Instance()->GetData(SYSTEM_WIFI_STATE) != WL_CONNECTED)
+        {
+            CDataPool::Instance()->SetData(IS_WS_CONNECTED, false);
+            //ConnectToWiFi();
+        }
+        else
+        {
+            if ((millis() - _lastTimeUdpDataWasReceived) > UDP_DATA_TIMEOUT)
+            {
+                CDataPool::Instance()->SetData(IS_WS_CONNECTED, false);
+            }
+            //ComputeUDPData();
+            ArduinoOTA.handle();
+        }
+
+        vTaskDelay(75 / portTICK_PERIOD_MS);
+        taskYIELD();
+    }
+}
+
+void CWirelessTask::StartTaskImpl(void *_this)
+{
+    static_cast<CWirelessTask *>(_this)->Task();
+}
+
+void CWirelessTask::ConnectToWiFi()
+{
+    Serial.println("Versuche, mich mit WiFi zu verbinden...");
+    for (int i = 0; i < 4; i++)
+    {
+        if (wifiMulti.run() == WL_CONNECTED)
+        {
+            Serial.println("Erfolgreich mit WiFi verbunden!");
+            Serial.print("IP-Adresse: ");
+            Serial.println(WiFi.localIP());
+            return;
+        }
+        else
+        {
+            Serial.println("Verbindungsversuch fehlgeschlagen, versuche erneut...");
+        }
+        delay(5000); // 5 Sekunden warten vor dem nächsten Versuch
+    }
+
+    // Falls nach 10 Versuchen keine Verbindung zustande kam, eigenes Netzwerk öffnen
+    StartAPMode();
+}
+
+void CWirelessTask::StartAPMode()
+{
+    Serial.println("Starte Access Point...");
+    WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASSWORD);
+
+    // Hostname für Access Point setzen
+    WiFi.softAPsetHostname(HOSTNAME);
+
+    Serial.print("Access Point IP-Adresse: ");
+    Serial.println(WiFi.softAPIP());
+}

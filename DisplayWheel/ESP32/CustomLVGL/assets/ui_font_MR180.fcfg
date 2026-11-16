@@ -1,0 +1,16 @@
+{
+  "codename": "MR180",
+  "ttf_path": "/assets/Montserrat-Black.ttf",
+  "bin_path": "/assets\\ui_font_MR180.bin",
+  "c_path": "/assets\\ui_font_MR180.c",
+  "cfg_path": "/assets\\ui_font_MR180.fcfg",
+  "size": 180,
+  "bpp": 1,
+  "letters": 0,
+  "ranges": [
+    "0x20-0x7f"
+  ],
+  "symbols": "",
+  "customparams": "--no-compress --no-prefilter",
+  "uploaded": false
+}

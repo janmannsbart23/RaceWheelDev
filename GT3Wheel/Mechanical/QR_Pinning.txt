@@ -1,0 +1,8 @@
+1 - MISO - Gelb
+2- MOSI - Blau
+3 - GND - Schwarz
+4 - 5V - Rot
+5 - GND - Schwarz
+6 - SCK - Weiß
+7 - 
+8 - CS - Grün

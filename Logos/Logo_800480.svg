@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   version="1.1"
+   id="svg1"
+   width="232.72726"
+   height="139.63635"
+   viewBox="0 0 232.72726 139.63635"
+   sodipodi:docname="Logo_800480.svg"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="1.6665347"
+     inkscape:cx="90.907196"
+     inkscape:cy="72.605747"
+     inkscape:window-width="1322"
+     inkscape:window-height="784"
+     inkscape:window-x="162"
+     inkscape:window-y="1200"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="g1" />
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Image"
+     id="g1">
+    <path
+       style="fill:#000000"
+       d="M 0,69.963631 V 0.29090907 H 116.36363 232.72726 V 69.963631 139.63635 H 116.36363 0 Z m 108.43181,31.495649 3.27728,-3.267979 v -30.92104 -30.92104 l -4.72728,0.07993 -4.72727,0.07993 -0.0742,28.778667 c -0.0677,26.271758 -0.11597,28.824873 -0.55418,29.309089 -0.43088,0.476121 -1.01977,0.530421 -5.752432,0.530421 h -5.272407 l -1.876016,-1.892841 -1.876016,-1.89284 -3.279216,3.269913 c -1.803569,1.798453 -3.279217,3.40082 -3.279217,3.560818 0,0.159997 1.40504,1.700314 3.122312,3.422925 l 3.122311,3.13202 h 9.3095 9.309501 z m 33.53182,-1.532015 v -4.8 h -7.38256 c -5.83357,0 -7.45078,-0.08219 -7.70767,-0.391735 -0.23362,-0.281494 -0.34598,-8.529542 -0.39926,-29.309088 L 126.4,36.509088 l -4.72728,-0.07993 -4.72727,-0.07993 V 67.40622 98.463219 l 3.12231,3.132021 3.12231,3.13202 h 9.38678 9.38678 z"
+       id="path1" />
+  </g>
+</svg>

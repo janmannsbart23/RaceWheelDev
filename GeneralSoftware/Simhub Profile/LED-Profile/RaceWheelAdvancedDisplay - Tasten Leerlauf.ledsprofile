@@ -1,0 +1,259 @@
+{
+  "CarChoices": [],
+  "UseStrictJSIsolation": false,
+  "EmbeddedJavascript": null,
+  "GlobalBrightness": 100.0,
+  "GlobalBrightnessPreset": {
+    "CurrentMode": 0,
+    "Brightness": 100.0,
+    "BrightnessSettings": {}
+  },
+  "LedContainers": [
+    {
+      "LedContainers": [
+        {
+          "LedContainers": [
+            {
+              "IdleBlinkingColor": "Transparent",
+              "EnableIdleBlinking": false,
+              "LedCount": 1,
+              "Color": "#FF0000",
+              "BlinkingColor": "Transparent",
+              "BlinkEnabled": true,
+              "BlinkDelay": 0,
+              "StartPosition": 2,
+              "ContainerType": "StaticColor",
+              "Description": "leftButtonsTop[0]"
+            },
+            {
+              "IdleBlinkingColor": "Transparent",
+              "EnableIdleBlinking": false,
+              "LedCount": 1,
+              "Color": "#FF7000",
+              "BlinkingColor": "Transparent",
+              "BlinkEnabled": true,
+              "BlinkDelay": 0,
+              "StartPosition": 3,
+              "ContainerType": "StaticColor",
+              "Description": "leftButtonsTop[1]"
+            },
+            {
+              "IdleBlinkingColor": "Transparent",
+              "EnableIdleBlinking": false,
+              "LedCount": 1,
+              "Color": "#0060FF",
+              "BlinkingColor": "Transparent",
+              "BlinkEnabled": true,
+              "BlinkDelay": 0,
+              "StartPosition": 4,
+              "ContainerType": "StaticColor",
+              "Description": "leftButtonsTop[2]"
+            },
+            {
+              "IdleBlinkingColor": "Transparent",
+              "EnableIdleBlinking": false,
+              "LedCount": 1,
+              "Color": "#B000FF",
+              "BlinkingColor": "Transparent",
+              "BlinkEnabled": true,
+              "BlinkDelay": 0,
+              "StartPosition": 5,
+              "ContainerType": "StaticColor",
+              "Description": "leftButtonsBot[0]"
+            },
+            {
+              "IdleBlinkingColor": "Transparent",
+              "EnableIdleBlinking": false,
+              "LedCount": 1,
+              "Color": "#00E0FF",
+              "BlinkingColor": "Transparent",
+              "BlinkEnabled": true,
+              "BlinkDelay": 0,
+              "StartPosition": 6,
+              "ContainerType": "StaticColor",
+              "Description": "leftButtonsBot[1]"
+            },
+            {
+              "IdleBlinkingColor": "Transparent",
+              "EnableIdleBlinking": false,
+              "LedCount": 1,
+              "Color": "#FF00A0",
+              "BlinkingColor": "Transparent",
+              "BlinkEnabled": true,
+              "BlinkDelay": 0,
+              "StartPosition": 7,
+              "ContainerType": "StaticColor",
+              "Description": "rightButtonsBot[0]"
+            },
+            {
+              "IdleBlinkingColor": "Transparent",
+              "EnableIdleBlinking": false,
+              "LedCount": 1,
+              "Color": "#80FF00",
+              "BlinkingColor": "Transparent",
+              "BlinkEnabled": true,
+              "BlinkDelay": 0,
+              "StartPosition": 8,
+              "ContainerType": "StaticColor",
+              "Description": "rightButtonsBot[1]"
+            },
+            {
+              "IdleBlinkingColor": "Transparent",
+              "EnableIdleBlinking": false,
+              "LedCount": 1,
+              "Color": "#FFFFFF",
+              "BlinkingColor": "Transparent",
+              "BlinkEnabled": true,
+              "BlinkDelay": 0,
+              "StartPosition": 9,
+              "ContainerType": "StaticColor",
+              "Description": "rightButtonsTop[0]"
+            },
+            {
+              "IdleBlinkingColor": "Transparent",
+              "EnableIdleBlinking": false,
+              "LedCount": 1,
+              "Color": "#FFC000",
+              "BlinkingColor": "Transparent",
+              "BlinkEnabled": true,
+              "BlinkDelay": 0,
+              "StartPosition": 10,
+              "ContainerType": "StaticColor",
+              "Description": "rightButtonsTop[1]"
+            },
+            {
+              "IdleBlinkingColor": "Transparent",
+              "EnableIdleBlinking": false,
+              "LedCount": 1,
+              "Color": "#FF5080",
+              "BlinkingColor": "Transparent",
+              "BlinkEnabled": true,
+              "BlinkDelay": 0,
+              "StartPosition": 11,
+              "ContainerType": "StaticColor",
+              "Description": "rightButtonsTop[2]"
+            }
+          ],
+          "ContainerType": "Base.Group",
+          "Description": "Grundfarben (jede Taste eigene Farbe)"
+        },
+        {
+          "LedContainers": [
+            {
+              "LedContainers": [
+                {
+                  "IdleBlinkingColor": "Transparent",
+                  "EnableIdleBlinking": false,
+                  "LedCount": 1,
+                  "Color": "Yellow",
+                  "BlinkingColor": "Transparent",
+                  "BlinkEnabled": true,
+                  "BlinkDelay": 250,
+                  "StartPosition": 9,
+                  "ContainerType": "StaticColor",
+                  "Description": "Boxengasse ohne Limiter: Warnung"
+                }
+              ],
+              "ContainerType": "Groups.GameCarInPitLaneGroup",
+              "Description": "In der Boxengasse"
+            },
+            {
+              "LedContainers": [
+                {
+                  "IdleBlinkingColor": "Transparent",
+                  "EnableIdleBlinking": false,
+                  "LedCount": 1,
+                  "Color": "Lime",
+                  "BlinkingColor": "Transparent",
+                  "BlinkEnabled": true,
+                  "BlinkDelay": 0,
+                  "StartPosition": 9,
+                  "ContainerType": "StaticColor",
+                  "Description": "Limiter an"
+                }
+              ],
+              "ContainerType": "Groups.GameCarSpeedLimiterGroup",
+              "Description": "Limiter an"
+            }
+          ],
+          "ContainerType": "Base.Group",
+          "Description": "Pit-Limiter-Taste"
+        }
+      ],
+      "ContainerType": "Groups.GameRunningGroup",
+      "Description": "Im Spiel"
+    },
+    {
+      "LedContainers": [
+        {
+          "ContentFormula": {
+            "JSExt": 0,
+            "Interpreter": 1,
+            "Expression": "\nfunction hx(v){ v=Math.max(0,Math.min(255,Math.round(v))); return (v<16?'0':'')+v.toString(16); }\nfunction rgb(r,g,b){ return '#'+hx(r)+hx(g)+hx(b); }\nfunction hsv(h,s,v){ h=((h%360)+360)%360/60; var i=Math.floor(h), f=h-i;\n  var p=v*(1-s), q=v*(1-s*f), u=v*(1-s*(1-f));\n  switch(i){case 0:return rgb(v,u,p);case 1:return rgb(q,v,p);case 2:return rgb(p,v,u);\n            case 3:return rgb(p,q,v);case 4:return rgb(u,p,v);default:return rgb(v,p,q);} }\n\n// Leerlauf-Effekt Tasten: Regenbogen-Welle von links nach rechts, jede Taste atmet leicht versetzt.\n// Joystick-Ringe: ein Lichtpunkt kreist in der Farbe der Welle. Beschriftung: weiss, atmet langsam.\nvar t = Date.now();\nvar it = [[0, 0, 0], [1, 168, 0], [1, 220, 1], [1, 255, 2], [1, 280, 0], [1, 280, 1], [1, 719, 0], [1, 719, 1], [1, 743, 0], [1, 780, 1], [1, 829, 2]];   // je SimHub-Taste: [Art, x, Ring-Index]; Art 0 = Platzhalter, 1 = Taste, 2 = Ring, 3 = Titel\nvar out = [];\nfor (var i=0;i<it.length;i++){\n  var a = it[i][0], x = it[i][1], k = it[i][2];\n  if (a === 0) { out.push('#000000'); continue; }\n  var hue = t/25 + x*0.45;\n  if (a === 2) {\n    var pos = (t/110) % 8;\n    var d = Math.abs(k-pos); d = Math.min(d, 8-d);\n    var v = Math.max(0.06, 1-d/1.6);\n    out.push(hsv(hue, 1, 230*v*v));\n    continue;\n  }\n  if (a === 3) {\n    var w = 0.15 + 0.35*(Math.sin(t/2000)+1)/2;\n    out.push(rgb(255*w, 255*w, 255*w));\n    continue;\n  }\n  var b = 0.25 + 0.75*(Math.sin(t/1400 - x/120)+1)/2;\n  out.push(hsv(hue, 1, 220*b));\n}\nreturn out;\n"
+          },
+          "LedCount": 11,
+          "StartPosition": 1,
+          "ContainerType": "ScriptedContent",
+          "Description": "Leerlauf: Regenbogen-Welle"
+        }
+      ],
+      "ContainerType": "Groups.GameNotRunningGroup",
+      "Description": "Kein Spiel: Leerlauf-Effekt"
+    }
+  ],
+  "TestLedsGameData": {
+    "CarModel": null,
+    "CarId": null,
+    "CarChoice": {
+      "CarId": null,
+      "CarModel": null,
+      "GameCode": null,
+      "IsSet": false
+    },
+    "GearEx": 0,
+    "FuelMax": 100.0,
+    "RPMSMax": 10000.0,
+    "TurboMax": 3.5,
+    "TurnIndicatorLeftEnabled": false,
+    "TurnIndicatorRightEnabled": false,
+    "SessionBestDeltaEx": 0.0,
+    "AllTimeBestDeltaEx": 0.0,
+    "DRSEnabled": false,
+    "DRSAvailable": false,
+    "MaxRpm": 10000.0,
+    "GameRunning": true,
+    "Brake": 0.0,
+    "GameName": null,
+    "Fuel": 0.0,
+    "RPMPercent": 0.0,
+    "RPMRedlineReached": false,
+    "SpeedKmh": 0.0,
+    "SpeedMph": 0.0,
+    "Turbo": 0.0,
+    "TurboPercent": 0.0,
+    "Gear": "N",
+    "IsInPitLane": false,
+    "PitLimiterOn": false,
+    "AbsEnabled": false,
+    "AbsActive": false,
+    "TCEnabled": false,
+    "TCActive": false,
+    "LowFuelAlert": false,
+    "SpotterCarLeft": false,
+    "SpotterCarRight": false,
+    "BlackFlag": false,
+    "YellowFlag": false,
+    "WhiteFlag": false,
+    "BlueFlag": false,
+    "GreenFlag": false,
+    "CarStartedTime": "0001-01-01T00:00:00",
+    "SessionBestDelta": 0.0,
+    "AllTimeBestDelta": 0.0
+  },
+  "UseProfileBrightness": false,
+  "LastLoaded": "0001-01-01T00:00:00",
+  "Name": "RaceWheel AdvancedDisplay - Tasten mit Leerlauf-Effekt",
+  "ProfileId": "3712bfcc-b2ab-533a-9dd6-553fc53bfb35",
+  "GameCode": null,
+  "CarChoice": null
+}
