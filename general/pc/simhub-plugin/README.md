@@ -1,13 +1,13 @@
 # RaceWheel Config Plugin (SimHub)
 
 Ersetzt die bisherige SimHub "Custom Serial Device"-Konfiguration
-(`../../../GeneralSoftware/Simhub Profile/SerialDevice.txt`) UND die komplette
+(`../simhub-profile/SerialDevice.txt`) UND die komplette
 Konfigurationsoberfläche für die Taster-Farben — alles lebt jetzt in einer
 einzigen SimHub-Plugin-Seite, keine separate App/Website mehr nötig. Das
 Plugin übernimmt den COM-Port des Dongles komplett selbst. Ab Plugin 2.0.0
 („Wireless CAN“) ist der Dongle ein **SLCAN-Adapter** für den Lenkrad-CAN:
 Telemetrie, LED-Farben, Tasten und Firmware-Updates laufen als CAN-Frames
-(Schema: `GeneralSoftware/Common/RaceWheelCan.h` bzw. `RaceWheelCan.cs`).
+(Schema: `general/common/include/RaceWheelCan.h` bzw. `RaceWheelCan.cs`).
 Dafür nötig: Dongle `Display_ESPNowSender` 2.0.0 und Lenkrad `Wheel_ESP` 2.0.0.
 
 ## Bauen
