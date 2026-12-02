@@ -1,0 +1,167 @@
+{
+  "InstanceId": "4afbb4d5-e9bd-44c6-9dc0-471ae90ff49d",
+  "DeviceTypeID": "24b9f589-015b-43e4-acd4-702037deb93c_UserProject",
+  "Settings": {
+    "LEDS": {
+      "ledModuleSettings": {
+        "_LEDsBrightness": 100.0,
+        "_ButtonsBrightness": 100.0,
+        "_EncodersBrightness": 100.0,
+        "_MatrixBrightness": 100.0,
+        "ActionLowerMatrixBrightness": {},
+        "ActionLowerButtonsBrightness": {},
+        "ActionLowerEncodersBrightness": {},
+        "ActionLowerGlobalBrightness": {},
+        "ActionLowerLedsBrightness": {},
+        "ActionRaiseButtonsBrightness": {},
+        "ActionRaiseMatrixBrightness": {},
+        "ActionRaiseEncodersBrightness": {},
+        "ActionRaiseGlobalBrightness": {},
+        "ActionRaiseLedsBrightness": {},
+        "ButtonsBrightnessSteps": 2,
+        "MatrixBrightnessSteps": 2,
+        "EncodersBrightnessSteps": 2,
+        "GlobalBrightnessSteps": 2,
+        "LedsBrightnessSteps": 2,
+        "ActionNextButtonsColorPreset": {},
+        "ActionPreviousButtonsColorPreset": {},
+        "GlobalBrightnessPreset": {
+          "CurrentMode": 0,
+          "Brightness": 100.0,
+          "BrightnessSettings": {}
+        },
+        "MatrixBrightness": 100.0,
+        "LEDsBrightness": 100.0,
+        "ButtonsBrightness": 100.0,
+        "BrightnessChangeHint": true,
+        "EncodersBrightness": 100.0,
+        "LedModuleSettingsButtonsMode": 0,
+        "UseButtonsDefaultColors": true,
+        "ButtonsColorManager": {
+          "Presets": [
+            { "Id": "0fe7cdee-3c5b-4d0c-a750-9180837fed1e", "CurrentColor": ["White", "White", "White", "White"] },
+            { "Id": "568f9ac6-bf66-4e33-8abd-d15580b70414", "CurrentColor": ["Red", "Red", "Red", "Red"] },
+            { "Id": "e5711ff6-307b-453d-aedf-5c4551c535cf", "CurrentColor": ["Green", "Green", "Green", "Green"] },
+            { "Id": "1e4d391e-ee92-47bc-b96b-c569db2facbd", "CurrentColor": ["Blue", "Blue", "Blue", "Blue"] }
+          ],
+          "ActivePresetId": "00000000-0000-0000-0000-000000000000"
+        },
+        "ConfigurablePhysicalMapper": { "Map": [] },
+        "ConnectToSpecificDeviceSerial": false,
+        "ScreenAndLedsHasHub": false,
+        "RequestedSerialNumber": null,
+        "ForceRefreshWithNoChanges": false,
+        "IsEnabled": true,
+        "RGBMatrix": false,
+        "IndividualLEDsMode": 0,
+        "EnableRawLedModule": false
+      },
+      "leds": {
+        "LastGameProfiles": {},
+        "LastUsedProfile": "00000000-0000-0000-0000-000000000000",
+        "LastUsedProfileBuiltIn": "00000000-0000-0000-0000-000000000000",
+        "activeProfileId": "9e75476c-b211-4945-8bc7-9276fa1230ef",
+        "GlobalBrightness": 100.0,
+        "GlobalBrightnessPreset": { "CurrentMode": 0, "Brightness": 100.0, "BrightnessSettings": {} },
+        "SingleColorRenderMode": 0,
+        "AllOnExceptEffects_KeepOffOutOfGame": true,
+        "LightLedsOnBrightnessChange": true,
+        "ForcedLedCount": 0,
+        "ProfileSwitchingMode": 1,
+        "ProfilesCycleMode": 0,
+        "CurrentProfileGame": { "Family": 1, "CurrentGame": "FH6" },
+        "Profiles": [
+          {
+            "CarChoices": [],
+            "UseStrictJSIsolation": false,
+            "EmbeddedJavascript": null,
+            "GlobalBrightness": 100.0,
+            "GlobalBrightnessPreset": { "CurrentMode": 0, "Brightness": 100.0, "BrightnessSettings": {} },
+            "LedContainers": [],
+            "UseProfileBrightness": false,
+            "LastLoaded": "0001-01-01T00:00:00",
+            "Name": "Default Profile",
+            "ProfileId": "9e75476c-b211-4945-8bc7-9276fa1230ef",
+            "GameCode": null,
+            "CarChoice": null
+          }
+        ],
+        "UseBuiltInProfiles": false
+      },
+      "buttons": {
+        "LastGameProfiles": {},
+        "LastUsedProfile": "00000000-0000-0000-0000-000000000000",
+        "LastUsedProfileBuiltIn": "00000000-0000-0000-0000-000000000000",
+        "activeProfileId": "7c835404-8e45-43e1-9e45-cb525e84f8ea",
+        "GlobalBrightness": 100.0,
+        "GlobalBrightnessPreset": { "CurrentMode": 0, "Brightness": 100.0, "BrightnessSettings": {} },
+        "SingleColorRenderMode": 0,
+        "AllOnExceptEffects_KeepOffOutOfGame": true,
+        "LightLedsOnBrightnessChange": true,
+        "ForcedLedCount": 0,
+        "ProfileSwitchingMode": 1,
+        "ProfilesCycleMode": 0,
+        "CurrentProfileGame": { "Family": 1, "CurrentGame": "FH6" },
+        "Profiles": [
+          {
+            "CarChoices": [],
+            "UseStrictJSIsolation": false,
+            "EmbeddedJavascript": null,
+            "GlobalBrightness": 100.0,
+            "GlobalBrightnessPreset": { "CurrentMode": 0, "Brightness": 100.0, "BrightnessSettings": {} },
+            "LedContainers": [],
+            "UseProfileBrightness": false,
+            "LastLoaded": "0001-01-01T00:00:00",
+            "Name": "Default Profile",
+            "ProfileId": "7c835404-8e45-43e1-9e45-cb525e84f8ea",
+            "GameCode": null,
+            "CarChoice": null
+          }
+        ],
+        "UseBuiltInProfiles": false
+      },
+      "encoders": null,
+      "matrix": null,
+      "raw": {
+        "LastGameProfiles": {},
+        "LastUsedProfile": "00000000-0000-0000-0000-000000000000",
+        "LastUsedProfileBuiltIn": "00000000-0000-0000-0000-000000000000",
+        "activeProfileId": "54273614-6f2f-4c41-8e61-80bfb6e359a4",
+        "GlobalBrightness": 100.0,
+        "GlobalBrightnessPreset": { "CurrentMode": 0, "Brightness": 100.0, "BrightnessSettings": {} },
+        "SingleColorRenderMode": 0,
+        "AllOnExceptEffects_KeepOffOutOfGame": true,
+        "LightLedsOnBrightnessChange": true,
+        "ForcedLedCount": 0,
+        "ProfileSwitchingMode": 1,
+        "ProfilesCycleMode": 0,
+        "CurrentProfileGame": { "Family": 1, "CurrentGame": "FH6" },
+        "Profiles": [
+          {
+            "CarChoices": [],
+            "UseStrictJSIsolation": false,
+            "EmbeddedJavascript": null,
+            "GlobalBrightness": 100.0,
+            "GlobalBrightnessPreset": { "CurrentMode": 0, "Brightness": 100.0, "BrightnessSettings": {} },
+            "LedContainers": [],
+            "UseProfileBrightness": false,
+            "LastLoaded": "0001-01-01T00:00:00",
+            "Name": "Default Profile",
+            "ProfileId": "54273614-6f2f-4c41-8e61-80bfb6e359a4",
+            "GameCode": null,
+            "CarChoice": null
+          }
+        ],
+        "UseBuiltInProfiles": false
+      }
+    }
+  },
+  "ExtensionSettings": {},
+  "CustomName": null,
+  "AutomaticName": null,
+  "DeviceTypeName": "JLE RaceWheel WirelessDisplay",
+  "CustomPicture": null,
+  "Enabled": true,
+  "SuspendWhenMonitorIsOff": false,
+  "LastStandardDevicePreset": null
+}

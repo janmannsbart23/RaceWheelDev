@@ -1,0 +1,8 @@
+[submodule "general/libs/STM32_Library"]
+	path = general/libs/STM32_Library
+	url = https://github.com/janmannsbart23/STM32_Library.git
+	branch = master
+[submodule "general/libs/ESP32_Library"]
+	path = general/libs/ESP32_Library
+	url = https://github.com/janmannsbart23/ESP32_Library.git
+	branch = main
