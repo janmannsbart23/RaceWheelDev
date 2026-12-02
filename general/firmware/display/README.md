@@ -10,7 +10,7 @@ und STM32 über Dongle → Funk → Lenkrad-ESP → CAN mit dem UDS Tool flashen
 
 ## Bauen / Flashen
 
-Benötigt `ESP32_Library` neben `RaceWheel` (`~/Git/ESP32_Library` bzw. `C:\GIT\ESP32_Library`).
+Benötigt `ESP32_Library` als Submodul unter `general/libs/ESP32_Library` (`git submodule update --init`).
 
 ### Einmalig per USB (neue Partitionstabelle `uds_single_16MB.csv`)
 
@@ -106,7 +106,7 @@ SIMHUB TELEMETRY erst, wenn SimHub Daten schickt. Fällt die Telemetrie später 
 Umschalten mit dem linken Encoder in der Multiswitch-Stellung PAGE (0x205 Byte 6). Die gewählte Seite liegt im NVS
 (`display/page`, im Lenkrad-ESP zusätzlich `wheel/page`) und gilt auch nach einem Neustart. Der erste Encoder-Wert nach
 dem Start überschreibt sie nicht, erst eine Drehung. Der Lenkrad-ESP erlaubt dafür `WHEEL_PAGE_COUNT` Seiten
-(AdvancedDisplayWheel 8, sonst 2; `ESP32_UniversalWheelInterface/src/Config.hpp`).
+(AdvancedDisplayWheel 8, sonst 2; `general/firmware/wheel-esp/src/Config.hpp`).
 Die Firmware versteht außerdem **0x211** (Byte 0 = Seite, 0xFF = am Lenkrad wählen; zuletzt geänderte Quelle gewinnt).
 Derzeit sendet ihn niemand – die Auswahl erfolgt nur am Lenkrad.
 

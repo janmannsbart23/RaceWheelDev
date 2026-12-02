@@ -1,7 +1,7 @@
-# ESP32_UniversalWheelInterface – Lenkrad-ESP für alle Lenkräder
+# wheel-esp (früher ESP32_UniversalWheelInterface) – Lenkrad-ESP für alle Lenkräder
 
 Eine Firmware für den ESP32-S3 aller Lenkräder; das Lenkrad wählt das env in `platformio.ini`
-(`basicgt3`, `advancedgt3`, `advanceddisplay`). Bibliothek: `C:\GIT\ESP32_Library` (ab 2.1.0).
+(`basicgt3`, `advancedgt3`, `advanceddisplay`). Bibliothek: `general/libs/ESP32_Library` (Submodul) (ab 2.1.0).
 
 ```
 PC ──USB── Dongle ──ESP-NOW── Lenkrad-ESP ──CAN── STM32
@@ -30,7 +30,7 @@ SimHub ──HID 0x68── Dongle 5.3.0 ──ESP-NOW-Binärpaket (EspNowLedFra
     2 türkis/orange, 3 grün/rosa, 4 lila/blau, 5 gelbgrün/hellgrün, 6 nur AdvancedGT3 grau/hellblau,
     sonst aus. In Stellung 0 und 1 mit Telemetrie (ESP-NOW verbunden, 0x201) als Balken: TC, ABS
     bzw. Motor-Map-Stufe hell auf gedimmter Grundfarbe.
-  - In den SimHub-Definitionen (`Simhub Profile/Devices/*.shdd`) zeigen alle diese LEDs auf ein
+  - In den SimHub-Definitionen (`general/pc/simhub-profile/Devices/*.shdd`) zeigen alle diese LEDs auf ein
     einziges Platzhalter-Item unten links („Encoder: feste Farben vom Lenkrad“).
 - Mittlerer Encoder zeigt die Multiswitch-Stellung (Ring lila, Stellung blau, wie bisher der STM32),
   mit `WHEEL_LEDS_MODE_OVERLAY=1` auch, während SimHub läuft. Mit 0 steuert SimHub auch diese LEDs.

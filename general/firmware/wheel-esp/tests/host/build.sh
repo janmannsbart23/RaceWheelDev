@@ -7,7 +7,7 @@
 
 # Host tests of the LED parts and the update display (g++ on the PC), one run per wheel:
 #   ./build.sh
-# ESP32_Library lives next to RaceWheel (C:\GIT\ESP32_Library), otherwise set LIB=...
+# ESP32_Library: submodule general/libs/ESP32_Library, otherwise set LIB=...
 # test_leds needs the library sources, test_update only its headers.
 set -e
 cd "$(dirname "$0")"

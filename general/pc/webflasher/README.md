@@ -58,7 +58,7 @@ display the page picks the build by chip revision (< v3.0 / ≥ v3.0) and rememb
 
 ## Building a release
 
-1. Build the firmware (`pio run -e …` in ESP32_UniversalWheelInterface, ADW_Display, Display_ESPNowSender,
+1. Build the firmware (`pio run -e …` in general/firmware/wheel-esp, display, dongle,
    ESP32_Library/UdsBootloader for `racewheel_esp`, `racewheel_display`, `racewheel_display_r3`;
    STM32 in STM32CubeIDE).
 2. `python tools/make_release.py` → `dist/` (page + `firmware/` + `manifest.json`).

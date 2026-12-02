@@ -8,7 +8,7 @@
 
 /*
  * WdwGamepad.hpp - native USB HID joystick for the dashboard's on-screen buttons (see
- * Display_ESPNowSender/src/GamepadHid.hpp for the pattern this is adapted from: a hand-rolled HID
+ * general/firmware/dongle/src/GamepadHid.hpp for the pattern this is adapted from: a hand-rolled HID
  * report descriptor, since USBHIDGamepad in arduino-esp32 tops out at 32 buttons - we only need a
  * handful, but a hand-rolled descriptor keeps the two devices' code consistent).
  *

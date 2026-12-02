@@ -10,7 +10,7 @@ namespace RaceWheelConfigPlugin
 {
     // SLCAN (Lawicel) ueber den COM-Port des Dongles: Kanal oeffnen (S6 = 500 kbit/s, O), Frames
     // senden ("t"/"T"-Zeilen) und empfangen. Der Dongle ist ab Firmware 2.0.0 ein SLCAN-Adapter
-    // fuer den Lenkrad-CAN (Wireless CAN, siehe GeneralSoftware/Common/RaceWheelCan.h).
+    // fuer den Lenkrad-CAN (Wireless CAN, siehe general/common/include/RaceWheelCan.h).
     // FrameReceived kommt aus dem Lese-Thread - Empfaenger duerfen dort nicht blockieren.
     public sealed class SlcanLink : IDisposable
     {

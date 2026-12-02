@@ -12,7 +12,7 @@ using SimHub.Plugins;
 namespace RaceWheelConfigPlugin
 {
     // SimHub-Plugin fuer die RaceWheel-Lenkraeder. Ab 2.0.0 ("Wireless CAN") ist der Dongle ein
-    // SLCAN-Adapter fuer den Lenkrad-CAN (GeneralSoftware/Common/RaceWheelCan.h):
+    // SLCAN-Adapter fuer den Lenkrad-CAN (general/common/include/RaceWheelCan.h):
     //   * Telemetrie: das Telemetrie-Skript liefert wie bisher JSON, das Plugin macht daraus die
     //     CAN-Frames 0x201..0x208 (RaceWheelCan.EncodeTelemetry) - der Lenkrad-ESP reicht sie an
     //     den STM32 weiter.

@@ -35,7 +35,7 @@ TXD/RXD pins (crossed: P4 RX <- C6 TXD, P4 TX -> C6 RXD) and adjust the `#define
 
 ## Boot screen
 
-Same splash animation as ADW_Display (`src/ui`, ported from `ADW_Display/src/ui`: `ui_boot.c`, the
+Same splash animation as the display (`src/ui`, ported from `../display/src/ui`: `ui_boot.c`, the
 `logo_jl`/`glow_boot` images, `font_txt_l`/`font_txt_s`) - logo zooms/fades in, a line runs out, the
 lettering appears, then it fades into the dashboard. Title text: `WDW_BOOT_TITLE` (default
 "WIRELESS DISPLAY"), firmware version shown: `WDW_FW_VERSION` (default "dev") - both overridable as

@@ -15,7 +15,7 @@
 #include <Lib/Bussystems/CAN/CCANSTM32G4.hpp>
 #include <Lib/System/CNVStore.hpp>
 
-// CAN IDs and commands as in GeneralSoftware/Common/RaceWheelCan.h (RW_CAN_CLUTCH_*)
+// CAN IDs and commands as in general/common/include/RaceWheelCan.h (RW_CAN_CLUTCH_*)
 #define CAN_CLUTCH_LIVE 0x19Au
 #define CAN_CLUTCH_CAL 0x19Cu
 #define CMD_SESSION 0x01u

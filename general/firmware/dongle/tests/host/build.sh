@@ -7,7 +7,7 @@
 
 # Host tests of the portable dongle parts (g++ on the PC)
 #   ./build.sh && ./build/test_dongle && ./build/test_simhub && ./build/test_ledforward
-# ESP32_Library lives next to RaceWheel (C:\GIT\ESP32_Library), otherwise set LIB=...
+# ESP32_Library: submodule general/libs/ESP32_Library, otherwise set LIB=...
 set -e
 cd "$(dirname "$0")"
 LIB=${LIB:-../../../../libs/ESP32_Library/src}

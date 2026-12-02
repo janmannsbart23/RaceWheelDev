@@ -1,7 +1,7 @@
 # RaceWheel
 
 > **Superseded.** This was the original GT3 wheel (WiFi telemetry/OTA, Bluetooth gamepad, OLED display).
-> It has been replaced by [`AdvancedGT3Wheel`](../../AdvancedGT3) (CAN bus, ESP-NOW radio link, UDS
+> It has been replaced by [`AdvancedGT3`](../../AdvancedGT3) (CAN bus, ESP-NOW radio link, UDS
 > firmware updates, SimHub LED profiles) and is kept here for reference only - not actively developed,
 > not part of the public release.
 

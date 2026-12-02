@@ -11,7 +11,7 @@
 
 // Shared configuration for all wheels. Wheel-specific settings come exclusively
 // from the build flags of the envs in platformio.ini (DEVICE_NAME, WHEEL_VARIANT).
-// CAN IDs and formats: GeneralSoftware/Common/RaceWheelCan.h
+// CAN IDs and formats: general/common/include/RaceWheelCan.h
 
 #define WHEEL_BASICGT3 1
 #define WHEEL_ADVANCEDGT3 2
@@ -82,7 +82,7 @@ namespace eWheelVariant {
 #define RADIO_CLUTCH_REFRESH_MS 1000  // 0x401 without change (variant/version)
 
 // Pages on the multiswitch PAGE (left encoder), sent as 0x205 byte 6 to STM32 and display.
-// AdvancedDisplayWheel (GeneralSoftware/ADW_Display): 0 Original Main, 1 Original Second, 2 RACE,
+// AdvancedDisplayWheel (general/firmware/display): 0 Original Main, 1 Original Second, 2 RACE,
 // 3 round gauge, 4 formula, 5 neon, 6 endurance, 7 delta traffic light, 8 pedal trace (display 1.8.0)
 // (clutch setup and settings are not pages: multiswitch positions 6/7 show them on the display, since 1.6.0)
 #ifndef WHEEL_PAGE_COUNT

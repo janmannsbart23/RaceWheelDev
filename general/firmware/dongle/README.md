@@ -1,8 +1,8 @@
-# Display_ESPNowSender – USB-Dongle (5.5.0, Arduino-Core 3.x)
+# dongle (früher Display_ESPNowSender) – USB-Dongle (5.5.0, Arduino-Core 3.x)
 
-LilyGO T-Dongle-S3 am PC. Gemeinsamer Code in `GeneralSoftware/Common`:
+LilyGO T-Dongle-S3 am PC. Gemeinsamer Code in `general/common/include`:
 `RaceWheelCan.h` (CAN-IDs), `RwSlcan.h` (SLCAN-Zeile <-> `RwCanFrame`, USB-Seite).
-Funk: `EspNowCanBus` aus der ESP32_Library (`C:\GIT\ESP32_Library`, ab 2.0.0) – dieselbe Klasse wie
+Funk: `EspNowCanBus` aus der ESP32_Library (`general/libs/ESP32_Library`, ab 2.0.0) – dieselbe Klasse wie
 im Lenkrad-ESP und im UDS-Bootloader.
 
 ```
@@ -11,7 +11,7 @@ PC ──USB (SLCAN)── Dongle ──ESP-NOW (je Paket eine SLCAN-Zeile)─�
 
 | Richtung | Was passiert |
 |---|---|
-| Telemetrie (SimHub) | SimHub schickt die Telemetrie als SLCAN-Zeilen 0x201..0x208 (`Simhub Profile/SerialDevice_CAN/`), die per ESP-NOW ans Lenkrad gehen – ab 5.5.0 nur bei Änderung, sonst alle 250 ms (`TELEMETRY_REFRESH_MS`); der Lenkrad-ESP hält den letzten Stand und schickt ihn ohnehin zyklisch an den STM32. Die alte JSON-Zeile `{...}` wird weiter verstanden (→ `telemetryData_t`-Broadcast). |
+| Telemetrie (SimHub) | SimHub schickt die Telemetrie als SLCAN-Zeilen 0x201..0x208 (`general/pc/simhub-profile/SerialDevice_CAN/`), die per ESP-NOW ans Lenkrad gehen – ab 5.5.0 nur bei Änderung, sonst alle 250 ms (`TELEMETRY_REFRESH_MS`); der Lenkrad-ESP hält den letzten Stand und schickt ihn ohnehin zyklisch an den STM32. Die alte JSON-Zeile `{...}` wird weiter verstanden (→ `telemetryData_t`-Broadcast). |
 | PC → Funk | Gültige SLCAN-Frame-Zeilen (`t…`/`T…`) vom USB werden unverändert per ESP-NOW gesendet (Antwort `z`/`Z`). Andere Befehle (`O`, `C`, `S6` …) werden nur mit `\r` bestätigt – der Kanal ist immer offen, 500 kbit/s. |
 | Funk → PC | Jedes ESP-NOW-Paket wird auf SLCAN-Format geprüft; gültige Frames gehen als SLCAN-Zeile an den PC und durch die `switch`-Anweisung in `OnAirFrame()`. |
 | Joystick | `0x400` = Tastenmaske, `0x401` Byte 2 = kombinierte Kupplung (0..100 → Achse 0..255), Byte 4 = Variante. Kommen 200 ms keine Tasten, werden alle losgelassen. |
@@ -53,12 +53,12 @@ unverändert. Je Lenkrad unterscheidet sich nur der SimHub-LED-Kanal (Usage Page
 
 **SimHub:** je Lenkrad ein eigenes Gerät (Device definition authoring tools → New): Standard HID,
 VID 0x303A / PID 0x1001, Usage Page 0xFF00, **Usage aus der Tabelle**, LED-Report 0x68 / 64 Byte,
-LED-Anzahl des Lenkrads. LED-Nummern: README von `ESP32_UniversalWheelInterface`.
+LED-Anzahl des Lenkrads. LED-Nummern: README von `general/firmware/wheel-esp`.
 
 ## SimHub-LEDs an den Lenkrad-ESP (ab 5.3.0, Standard)
 
 Steuert der Lenkrad-ESP die WS28-Kette (Lötbrücke `ESP32_WS`, Firmware
-`ESP32_UniversalWheelInterface` ab 1.1.0), gehen **alle** LEDs über SimHub (Schaltlicht, Flaggen,
+`wheel-esp` ab 1.1.0), gehen **alle** LEDs über SimHub (Schaltlicht, Flaggen,
 Tasten, Encoder, Joysticks, Beschriftung):
 
 ```
@@ -68,7 +68,7 @@ SimHub ──HID 0x68 (20 LEDs je Report)── Dongle ──ESP-NOW-Binärpaket
 `src/SimHubLedForward.*`: sammelt das Bild (bis 128 LEDs), sendet nur bei Änderung (höchstens alle
 10 ms) und wiederholt es alle 250 ms; schlägt das Senden fehl (Lenkrad aus), 100 ms Pause.
 SimHub beendet (Flag 3 / 6 s nichts): 3× „aus“, das Lenkrad zeigt wieder seine eigene Anzeige.
-LED-Nummern je Lenkrad: README von `ESP32_UniversalWheelInterface`, SimHub-Gerät je Lenkrad siehe
+LED-Nummern je Lenkrad: README von `general/firmware/wheel-esp`, SimHub-Gerät je Lenkrad siehe
 oben.
 
 `-DSIMHUB_LEDS_VIA_UDS=1` schaltet auf den alten Weg (unten) zurück, wenn der STM32 die Kette treibt.

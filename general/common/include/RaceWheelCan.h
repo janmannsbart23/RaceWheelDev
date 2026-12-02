@@ -10,8 +10,8 @@
  * RaceWheelCan.h - CAN schema of the RaceWheel steering wheels ("wireless CAN")
  *
  * Applies to all nodes: STM32 app, wheel ESP (Wheel_ESP), USB dongle
- * (Display_ESPNowSender), display of the AdvancedDisplayWheel (ADW_Display) and PC (SimHub Custom Serial
- * Device with the scripts in "Simhub Profile/SerialDevice_CAN", UDS tool).
+ * (general/firmware/dongle), display of the AdvancedDisplayWheel (general/firmware/display) and PC (SimHub Custom Serial
+ * Device with the scripts in "general/pc/simhub-profile/SerialDevice_CAN", UDS tool).
  *
  *   PC ──USB/SLCAN── dongle ──ESP-NOW (one SLCAN line per packet, RwSlcan.h)── wheel ESP ──CAN 500k── STM32
  *
@@ -195,7 +195,7 @@
 #define RW_UDS_RESPONSE_ID(type, nr)  (RW_UDS_REQUEST_ID(type, nr) + 0x40u)
 #define RW_HEARTBEAT_ID(type, nr)     (0x1144F000u | ((uint32_t) (type) << 8) | (uint32_t) (nr))
 #define RW_DID_WHEEL_VARIANT       0x0100u /* u8: 1 BasicGT3, 2 AdvancedGT3, 3 AdvancedDisplay,
-                                              4 WirelessDisplay (GeneralSoftware/WirelessDisplay_Radio,
+                                              4 WirelessDisplay (general/firmware/wireless-display-radio,
                                               a standalone touch display that presents itself as a wheel),
                                               5 AdvancedDisplayWheelClutch (STM32 only, its ESP reports 3) */
 /* Radio/CAN statistics of the ESPs (u32, since start; wheel ESP and dongle) */

@@ -10,7 +10,7 @@
  * ClutchCal.hpp - calibration of the two analog clutch levers, stored in flash (CNVStore)
  *
  * The display page "CLUTCH" (ADW_Display) runs a wizard and sends the end points over the wheel CAN
- * (schema: GeneralSoftware/Common/RaceWheelCan.h, RW_CAN_CLUTCH_*):
+ * (schema: general/common/include/RaceWheelCan.h, RW_CAN_CLUTCH_*):
  *   0x19B display -> STM32  command (SESSION, SET_ENDPOINT, SET_DEADZONE, RESET_AUTO)
  *   0x19A STM32 -> display  raw values, %, flags, dead zone   (every 50 ms while a session runs)
  *   0x19C STM32 -> display  stored end points                 (every 50 ms while a session runs)

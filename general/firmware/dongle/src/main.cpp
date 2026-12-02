@@ -6,7 +6,7 @@
  * License: LICENSE.md in the repository root or https://polyformproject.org/licenses/noncommercial/1.0.0
  */
 
-// Display_ESPNowSender - USB dongle (LilyGO T-Dongle-S3) for the RaceWheel steering wheels, 5.5.0
+// dongle (formerly Display_ESPNowSender) - USB dongle (LilyGO T-Dongle-S3) for the RaceWheel steering wheels, 5.5.0
 // (Arduino-Core 3.x)
 //
 //   PC --USB (SLCAN)-- dongle --ESP-NOW (one SLCAN line per packet)-- wheel ESP --CAN-- STM32
@@ -29,7 +29,7 @@
 // Radio: EspNowCanBus (ESP32_Library), broadcast by default. With -DDONGLE_LEARN_WHEEL=1 the
 // first wheel is learned (NVS, button = forget) and only that one is talked to (unicast).
 //
-// CAN IDs: GeneralSoftware/Common/RaceWheelCan.h, SLCAN to the PC: Common/RwSlcan.h
+// CAN IDs: general/common/include/RaceWheelCan.h, SLCAN to the PC: Common/RwSlcan.h
 
 #include <Arduino.h>
 #include <WiFi.h>

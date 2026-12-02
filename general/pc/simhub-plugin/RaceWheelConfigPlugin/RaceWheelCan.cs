@@ -26,7 +26,7 @@ namespace RaceWheelConfigPlugin
         }
     }
 
-    // CAN-Schema der Lenkraeder - Gegenstueck zu GeneralSoftware/Common/RaceWheelCan.h.
+    // CAN-Schema der Lenkraeder - Gegenstueck zu general/common/include/RaceWheelCan.h.
     // Bei Aenderungen beide Dateien anpassen.
     public static class RaceWheelCan
     {

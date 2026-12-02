@@ -13,7 +13,7 @@
 // Check the property names in SimHub (Available properties): TyreTemperatureFrontLeftInner / ...Middle / ...Outer etc.
 // If a game provides no zones, the tyre temperature TyreTemperatureFrontLeft etc. is used for all three.
 // Colours on the display: below 65 blue, below 80 turquoise, up to 105 green, up to 115 yellow, above red
-// (limits in ADW_Display/src/ui/ui_race.c, TYRE_COLD ... TYRE_LIMIT).
+// (limits in general/firmware/display/src/ui/ui_race.c, TYRE_COLD ... TYRE_LIMIT).
 // SimHub Custom Serial Device, update message (JavaScript), recommended 2 Hz
 function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
 function t(v) { var n = Math.round(num(v)); return n < 0 ? 0 : (n > 255 ? 255 : n); }

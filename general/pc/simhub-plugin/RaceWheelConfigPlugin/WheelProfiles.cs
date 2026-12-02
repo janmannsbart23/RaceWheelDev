@@ -35,7 +35,7 @@ namespace RaceWheelConfigPlugin
     public static class WheelProfiles
     {
         // Slot layout for BasicGT3 comes from the actual LED wiring in
-        // BasicGT3/STM/BasicGT3/Core/Src/main.cpp - see the slot table in the project plan.
+        // wheels/BasicGT3/STM32/Core/Src/main.cpp - see the slot table in the project plan.
         // rightButtonsTop's LED index 0 is intentionally skipped: it's driven live by
         // pit-limiter telemetry and is not user-configurable.
         public static readonly List<WheelProfile> All = new List<WheelProfile>
@@ -68,7 +68,7 @@ namespace RaceWheelConfigPlugin
             },
             new WheelProfile
             {
-                // Standalone wireless touch display (GeneralSoftware/WirelessDisplay_UI /
+                // Standalone wireless touch display (general/firmware/wireless-display-ui /
                 // WirelessDisplay_Radio) - presents itself to the dongle as a wheel over ESP-NOW,
                 // no addressable LEDs, so no fixed slots - see Dashboard_Create() there for the
                 // button numbers (50-53) it sends.
