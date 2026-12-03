@@ -212,6 +212,11 @@ Außerdem: Banner-Zeit 2–6 s, Display-Helligkeit 10–100 %. Bedienung wie auf
 (kurz drücken = nächstes Feld, drehen = ändern, rechts = ein); beim Ändern erscheint ein Beispiel-Banner. Gespeichert
 im NVS (`display/settings`, 1,5 s nach der letzten Änderung), die Helligkeit gilt sofort.
 
+**Per UDS (ab 1.9.0, Desktop-App):** dieselben Werte als DIDs 0x2020–0x2029 (`src/DisplaySettings.cpp`,
+docs/settings-dids.md), schreiben nach SecurityAccess. Ein Schreibzugriff wirkt wie eine Änderung auf der Seite
+(`ui_settings_update`): Helligkeit sofort, NVS 1,5 s später. Ungültige Werte (außerhalb der Bereiche und Schritte der
+Seite) lehnt das Display mit NRC 0x31 ab.
+
 **Reiter (ab 1.8.0):** Den linken Encoder 1 s gedrückt halten schaltet SETTINGS → INFO → TEST weiter; beim Drehen auf
 Stellung 7 beginnt es immer mit SETTINGS.
 

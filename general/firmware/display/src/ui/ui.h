@@ -238,6 +238,9 @@ void ui_settings_set(const dash_settings_t *s);
 const dash_settings_t *ui_settings(void);
 /* changed on the settings page since the last call? (the firmware stores them and sets the brightness) */
 bool ui_settings_take(dash_settings_t *out);
+/* set from outside (UDS, desktop app): like a change on the page, so the firmware stores it and sets the
+   brightness via ui_settings_take. Call with the LVGL lock held. */
+void ui_settings_update(const dash_settings_t *s);
 
 void ui_init(void);
 void ui_update(const dash_data_t *d);

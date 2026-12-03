@@ -72,6 +72,14 @@ void ui_settings_set(const dash_settings_t *s) {
 	s_set_init = true;
 }
 
+void ui_settings_update(const dash_settings_t *s) {
+	s_set = *s;
+	s_set.version = DASH_SETTINGS_VERSION;
+	clamp(&s_set);
+	s_set_init = true;
+	s_set_dirty = true;
+}
+
 bool ui_settings_take(dash_settings_t *out) {
 	if (!s_set_dirty) {
 		return false;

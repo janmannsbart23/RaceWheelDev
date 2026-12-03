@@ -29,6 +29,7 @@
 #include "WheelLeds.hpp"
 #include "WheelLedIntro.hpp"
 #include "WheelUpdateLeds.hpp"
+#include "WheelSettings.hpp"
 #endif
 
 CanBus canBus(CAN_RX_PIN, CAN_TX_PIN, GPIO_OUTPUT_PIN_SEL);
@@ -407,7 +408,9 @@ void TASK_Leds(void *parameter)
   {
     ledStrip.SetColorOrder(WHEEL_LED_MAP.rgbRuns[r].start, WHEEL_LED_MAP.rgbRuns[r].count, eColorOrder::RGB);
   }
-  ledStrip.SetCurrentLimit(WHEEL_LED_MAX_CURRENT_MA, WHEEL_LED_PEAK_CURRENT_MA, WHEEL_LED_MA_PER_CHANNEL);
+  // current limit: default from Config.hpp, changeable via UDS (WheelSettings, DID 0x2002)
+  WheelSettings::TakeLedLimitChanged();
+  ledStrip.SetCurrentLimit(WheelSettings::LedMaxCurrentMa(), WheelSettings::LedPeakCurrentMa(), WHEEL_LED_MA_PER_CHANNEL);
   if (!ledStrip.Begin())
   {
     Serial.println("LED chain: RMT start failed");
@@ -418,12 +421,14 @@ void TASK_Leds(void *parameter)
 
   static uint8_t packet[EspNowCanBus::MAX_PACKET];
 
-#if WHEEL_LEDS_STARTUP_ANIM
-  // startup animation (WheelLedIntro.hpp); LED packets from SimHub are already accepted meanwhile
+  // startup animation (WheelLedIntro.hpp, style from WheelSettings / DID 0x2001); LED packets from
+  // SimHub are already accepted meanwhile
+  const uint8_t introStyle = WheelSettings::LedIntro();
+  if (introStyle != 0)
   {
     uint32_t t0 = millis();
     TickType_t wake = xTaskGetTickCount();
-    while (WheelLedIntro::Draw(&ledStrip, WHEEL_LED_MAP, millis() - t0, WHEEL_LEDS_STARTUP_ANIM))
+    while (WheelLedIntro::Draw(&ledStrip, WHEEL_LED_MAP, millis() - t0, introStyle))
     {
       ledStrip.Show();
       size_t len = 0;
@@ -435,7 +440,6 @@ void TASK_Leds(void *parameter)
     }
     ledStrip.Show();
   }
-#endif
 
   bool updShown = false;
   uint32_t updLastMs = 0;
@@ -445,6 +449,11 @@ void TASK_Leds(void *parameter)
     while (wirelessCom.ReceivePacket(packet, len))
     {
       wheelLeds.OnPacket(packet, len, millis());
+    }
+    if (WheelSettings::TakeLedLimitChanged())
+    {
+      ledStrip.SetCurrentLimit(WheelSettings::LedMaxCurrentMa(), WheelSettings::LedPeakCurrentMa(), WHEEL_LED_MA_PER_CHANNEL);
+      wheelLeds.Invalidate(); // redraw with the new limit
     }
     const SUpdateState upd = UpdState();
     if (upd.Active())
@@ -637,6 +646,7 @@ void loop()
   telemetryData8Msg.data_length_code = 8;
 
   RestorePage();
+  WheelSettings::Load(); // LED settings from NVS (UDS DIDs 0x2001/0x2002), before the LED task
 
   // ####################### CAN
   canBus.initialize();

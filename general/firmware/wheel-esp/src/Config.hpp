@@ -34,8 +34,8 @@ namespace eWheelVariant {
 
 
 #define FW_VERSION_MAJOR 1
-#define FW_VERSION_MINOR 6
-#define FW_VERSION_BUGFIX 2
+#define FW_VERSION_MINOR 7
+#define FW_VERSION_BUGFIX 0
 #define FW_STR2(x) #x
 #define FW_STR(x) FW_STR2(x)
 #define FW_VERSION_STR FW_STR(FW_VERSION_MAJOR) "." FW_STR(FW_VERSION_MINOR) "." FW_STR(FW_VERSION_BUGFIX)

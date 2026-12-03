@@ -14,6 +14,7 @@
 #include <cstring>
 #include <Lib/Bussystems/CAN/CCANSTM32G4.hpp>
 #include <Lib/System/CNVStore.hpp>
+#include <Lib/Protocols/UDS/CUdsDidRegistry.hpp>
 
 // CAN IDs and commands as in general/common/include/RaceWheelCan.h (RW_CAN_CLUTCH_*)
 #define CAN_CLUTCH_LIVE 0x19Au
@@ -44,6 +45,8 @@ static volatile uint32_t s_changedMs;
 static volatile bool s_resetPending;
 static bool s_savedInSession;
 
+static void RegisterDids();
+
 void ClutchCalInit() {
 	SClutchCalData c;
 	memset(&c, 0, sizeof(c));
@@ -54,6 +57,7 @@ void ClutchCalInit() {
 	__disable_irq();
 	s_cal = c;
 	__enable_irq();
+	RegisterDids();
 }
 
 void ClutchCalOnAdc(uint16_t rawLeft, uint16_t rawRight) {
@@ -130,6 +134,66 @@ void ClutchCalOnCmd(const SCANMessage &msg, void*) {
 		break;
 	}
 }
+
+// ------------------------------------------------------------------ UDS (desktop app, docs/settings-dids.md)
+// Same effect as the 0x19B commands of the display page: change in RAM, flash 1 s later (ClutchCalCyclic).
+// Write access needs SecurityAccess. The handlers run in the CAN task, like ClutchCalOnCmd.
+// Registered in ClutchCalInit with plain functions (smaller than UDS_EXPOSE_* with lambdas: this
+// wheel's flash is almost full; size-optimised even in the Debug build).
+#pragma GCC push_options
+#pragma GCC optimize("Os")
+static bool SetEndpoint(int lever, int which, uint16_t v) {
+	if (v > 4095) {
+		return false;   // 0 = not set (lever falls back to automatic learning)
+	}
+	SClutchCalData c = s_cal;
+	(which == 0 ? c.released : c.pulled)[lever] = v;
+	Change(c, HAL_GetTick());
+	return true;
+}
+static uint16_t GetLeftRel() { return s_cal.released[CLUTCH_LEFT]; }
+static uint16_t GetLeftPull() { return s_cal.pulled[CLUTCH_LEFT]; }
+static uint16_t GetRightRel() { return s_cal.released[CLUTCH_RIGHT]; }
+static uint16_t GetRightPull() { return s_cal.pulled[CLUTCH_RIGHT]; }
+static bool SetLeftRel(uint16_t v) { return SetEndpoint(CLUTCH_LEFT, 0, v); }
+static bool SetLeftPull(uint16_t v) { return SetEndpoint(CLUTCH_LEFT, 1, v); }
+static bool SetRightRel(uint16_t v) { return SetEndpoint(CLUTCH_RIGHT, 0, v); }
+static bool SetRightPull(uint16_t v) { return SetEndpoint(CLUTCH_RIGHT, 1, v); }
+static uint8_t GetDeadzone() { return s_cal.deadzone; }
+static bool SetDeadzone(uint8_t v) {
+	if (v > CLUTCH_MAX_DEADZONE) {
+		return false;
+	}
+	SClutchCalData c = s_cal;
+	c.deadzone = v;
+	Change(c, HAL_GetTick());
+	return true;
+}
+static bool GetResetAuto() { return false; }
+static bool SetResetAuto(bool v) {
+	if (v) {   // like CMD_RESET_AUTO: forget both levers, remove from flash
+		SClutchCalData c;
+		memset(&c, 0, sizeof(c));
+		Change(c, HAL_GetTick());
+		s_resetPending = true;
+	}
+	return true;
+}
+static uint16_t GetRawLeft() { return Raw(CLUTCH_LEFT); }
+static uint16_t GetRawRight() { return Raw(CLUTCH_RIGHT); }
+
+static void RegisterDids() {
+	CUdsDidRegistry &r = UdsDids();
+	r.GetSet(0x2010, "cl_left_rel", &GetLeftRel, &SetLeftRel);
+	r.GetSet(0x2011, "cl_left_pull", &GetLeftPull, &SetLeftPull);
+	r.GetSet(0x2012, "cl_right_rel", &GetRightRel, &SetRightRel);
+	r.GetSet(0x2013, "cl_right_pull", &GetRightPull, &SetRightPull);
+	r.GetSet(0x2014, "cl_deadzone", &GetDeadzone, &SetDeadzone);
+	r.GetSet(0x2015, "cl_reset_auto", &GetResetAuto, &SetResetAuto);
+	r.Getter(0x2018, "cl_raw_left", &GetRawLeft);
+	r.Getter(0x2019, "cl_raw_right", &GetRawRight);
+}
+#pragma GCC pop_options
 
 static void Put16(uint8_t *p, uint16_t v) {
 	p[0] = (uint8_t) (v >> 8);

@@ -15,6 +15,9 @@
  *   0x19A STM32 -> display  raw values, %, flags, dead zone   (every 50 ms while a session runs)
  *   0x19C STM32 -> display  stored end points                 (every 50 ms while a session runs)
  * Changes are written to flash 1 s after the last change.
+ * The desktop app reaches the same values over UDS (docs/settings-dids.md, since 1.5.0):
+ *   0x2010/0x2011 left released/pulled, 0x2012/0x2013 right released/pulled (u16 raw, 0 = not set),
+ *   0x2014 dead zone (u8 %), 0x2015 write 1 = back to automatic learning, 0x2018/0x2019 raw left/right (read)
  * A lever without a valid calibration keeps the old automatic learning (CAnalogInput).
  *
  *   ClutchCalInit();                          // after CWheelSystem::Init (loads from CNVStore)

@@ -64,8 +64,8 @@ void TASK_FanatecComHandler(void *argument);
 /* USER CODE BEGIN PD */
 // Firmware version of the STM32 app (UDS DID 0x0002, heartbeat), increment on every release
 #define APP_VERSION_MAJOR 1
-#define APP_VERSION_MINOR 4
-#define APP_VERSION_BUGFIX 2
+#define APP_VERSION_MINOR 5
+#define APP_VERSION_BUGFIX 0
 
 /* USER CODE END PD */
 

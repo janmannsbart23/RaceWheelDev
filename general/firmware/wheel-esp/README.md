@@ -167,6 +167,7 @@ Schlüssel), Status-Frames, LED-Bild und Bootloader-Belegung.
 
 ## Versionen
 
+- 1.7.0: Einstellungen per UDS für die Desktop-App (`WheelSettings.*`, docs/settings-dids.md): 0x2000 Bitepoint, 0x2001 LED-Startanimation, 0x2002 LED-Stromgrenze (sofort wirksam), 0x2003 Dashboard-Seite; Startanimation und Stromgrenze jetzt aus NVS mit den Config.hpp-Werten als Vorgabe. ESP32_Library 2.5.0 (UDS 0x2C/0x2A, periodische Daten).
 - 1.6.2: Status-Frame `0x232` jede Sekunde (Version, CAN-Zustand, Funkstatistik, Laufzeit) für den INFO-Reiter des
   Displays; 9 Seiten auf dem AdvancedDisplayWheel (Seite 8 = Pedal-Spur, Display 1.8.0), Seite 8 zeigt der PAGE-Ring
   als ganz leicht hellen Ring.

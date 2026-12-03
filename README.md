@@ -5,7 +5,7 @@ Release (SelfbuildRaceWheel) und der Web-Flasher (SelfbuildRaceWheel_Flasher) we
 Hervorgegangen aus dem Repo `RaceWheel` (archiviert, alte History dort).
 
 ```
-PC (SimHub, Web-Flasher) ──USB── Dongle ──ESP-NOW── Lenkrad ESP32-S3 ──CAN 500k── Lenkrad STM32G473
+PC (SimHub, Desktop-App, Web-Flasher) ──USB── Dongle ──ESP-NOW── Lenkrad ESP32-S3 ──CAN 500k── Lenkrad STM32G473
                                                          │                 └── Display ESP32-P4 (ADW)
                                                          └── WS2812-LED-Kette
 ```
@@ -23,9 +23,10 @@ PC (SimHub, Web-Flasher) ──USB── Dongle ──ESP-NOW── Lenkrad ESP3
 | `general/firmware/wireless-display-*` | Wireless Display (ESP32-C6-Funk, UI, Flasher) – in Arbeit, noch nicht im Release |
 | `general/common/include` | CAN-Schema `RaceWheelCan.h`, SLCAN-Helfer, Funk-Drosselung |
 | `general/libs/STM32_Library`, `ESP32_Library` | gemeinsame Bibliotheken (Git-Submodule, Quellcode) |
+| `general/pc/desktop-app` | Desktop-App (Electron): Firmware, Live-Test, Einstellungen, Diagnose für alle Lenkräder |
 | `general/pc/webflasher` | Firmware-Updater im Browser (Web Serial) |
 | `general/pc/simhub-profile`, `simhub-plugin` | SimHub-Geräte, LED-Profile, Custom-Serial-Skripte, Konfig-Plugin |
-| `docs/` | Logos und Dokumentation |
+| `docs/` | Logos und Dokumentation, u. a. `settings-dids.md` (Einstellungen per UDS) |
 | `tools/` | `release_sync_check.py` (Abgleich mit SelfbuildRaceWheel) |
 
 Die Ordner liegen genauso wie im Release-Repo, relative Pfade sind in beiden gleich.
