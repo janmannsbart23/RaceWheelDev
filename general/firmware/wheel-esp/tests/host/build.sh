@@ -17,15 +17,16 @@ COMMON=${COMMON:-../../../../common/include}
 mkdir -p build
 for v in WHEEL_BASICGT3 WHEEL_ADVANCEDGT3 WHEEL_ADVANCEDDISPLAY; do
     if [ -f $LIB/Lib/Peripheral/Light/CWS2812Strip.cpp ]; then
-        g++ -std=gnu++17 -O1 -g -Wall -I$LIB -I../../src -DWHEEL_VARIANT=$v test_leds.cpp ../../src/WheelLeds.cpp ../../src/WheelLedIntro.cpp \
+        g++ -std=gnu++17 -O1 -g -Wall -I$LIB -I../../src -DWHEEL_VARIANT=$v test_leds.cpp ../../src/WheelLeds.cpp ../../src/WheelLedColors.cpp ../../src/WheelLedIntro.cpp \
             $LIB/Lib/Peripheral/Light/CWS2812Strip.cpp $LIB/Lib/Platform/Platform.cpp $DONGLE/SimHubLedForward.cpp -o build/test_leds_$v
         ./build/test_leds_$v
     fi
     g++ -std=gnu++17 -O1 -g -Wall -I$LIB -I../../src -I$COMMON -DWHEEL_VARIANT=$v test_update.cpp ../../src/UpdateMonitor.cpp \
         ../../src/WheelUpdateLeds.cpp -o build/test_update_$v
     ./build/test_update_$v
-    # settings DIDs (WheelSettings.cpp): Arduino/Preferences come from stub/
+    # settings DIDs (WheelSettings.cpp, WheelLedConfig.cpp): Arduino/Preferences come from stub/
     g++ -std=gnu++17 -O1 -g -Wall -Istub -I$LIB -I../../src -DWHEEL_VARIANT=$v test_settings.cpp ../../src/WheelSettings.cpp \
+        ../../src/WheelLedColors.cpp ../../src/WheelLedConfig.cpp \
         ../../src/Gamepad.cpp ../../src/CImpulsEncoder.cpp $LIB/Lib/Protocols/UDS/CUdsDidRegistry.cpp $LIB/Lib/Platform/Platform.cpp \
         -o build/test_settings_$v
     ./build/test_settings_$v

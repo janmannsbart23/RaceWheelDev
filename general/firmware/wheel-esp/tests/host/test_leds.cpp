@@ -7,10 +7,12 @@
  */
 
 // Host test LEDs on the wheel ESP: LED table, colour order, SimHub frame via the dongle path
-// (SimHubLedForward -> ESP-NOW packet -> WheelLeds -> CWS2812Strip), own display, multiswitch.
+// (SimHubLedForward -> ESP-NOW packet -> WheelLeds -> CWS2812Strip), own display, multiswitch,
+// adjustable colours (WheelLedColors).
 //   ./build.sh   (builds and tests all three wheels)
 #include "../../src/WheelLeds.hpp"
 #include "../../src/WheelLedIntro.hpp"
+#include "../../src/WheelLedColors.hpp"
 #include "../../../dongle/src/SimHubLedForward.hpp"
 #include <Lib/Peripheral/Light/CWS2812Strip.hpp>
 #include <Lib/Bussystems/Wireless/EspNowLedFrame.hpp>
@@ -311,6 +313,117 @@ static void TestIntro() {
 	CHECK(WheelLedIntro::Duration(0, M) == 0);
 }
 
+// adjustable colours (WheelLedColors, since 1.8.0)
+static void TestColors() {
+	WheelLedColors c(M);
+	// slots: one per button LED, one per encoder/joystick/label segment, in chain order
+	int expect = 0;
+	for (int s = 0; s < M.segmentCount; s++) {
+		const SLedSegment &g = M.segments[s];
+		if (g.group == eLedGroup::BUTTON) expect += g.count;
+		else if (g.group == eLedGroup::ENCODER || g.group == eLedGroup::JOYSTICK || g.group == eLedGroup::TITLE) expect++;
+	}
+	CHECK(c.SlotCount() == expect && c.SlotCount() <= WHEEL_LED_COLOR_SLOTS);
+	printf("  %d colour slots\n", c.SlotCount());
+	bool ordered = true, named = true;
+	for (int n = 1; n < c.SlotCount(); n++) {
+		const SLedColorSlot &a = c.Slot(n - 1), &b = c.Slot(n);
+		ordered = ordered && (a.segment < b.segment || (a.segment == b.segment && a.index < b.index));
+	}
+	for (int n = 0; n < c.SlotCount(); n++) {
+		char name[32];
+		c.SlotName(n, name, sizeof(name));
+		named = named && strncmp(name, "led_", 4) == 0 && strlen(name) < 32;
+		for (int m = 0; m < n; m++) {
+			char other[32];
+			c.SlotName(m, other, sizeof(other));
+			named = named && strcmp(name, other) != 0;
+		}
+	}
+	CHECK(ordered && named);
+	char name[32];
+	c.SlotName(0, name, sizeof(name));
+	int firstBtn = -1;
+	for (int n = 0; n < c.SlotCount() && firstBtn < 0; n++)
+		if (M.segments[c.Slot(n).segment].group == eLedGroup::BUTTON) firstBtn = n;
+	CHECK(firstBtn >= 0);
+	c.SlotName(firstBtn, name, sizeof(name));
+	char want[32];
+	snprintf(want, sizeof(want), "led_%s_1", M.segments[c.Slot(firstBtn).segment].name);
+	CHECK(strcmp(name, want) == 0);
+
+	// defaults = behaviour before 1.8.0
+	for (int n = 0; n < c.SlotCount(); n++) {
+		const SLedSegment &g = M.segments[c.Slot(n).segment];
+		CHECK(c.Get(n) == (g.group == eLedGroup::ENCODER ? g.fixedColor : (uint32_t) WHEEL_LEDS_IDLE_COLOR));
+	}
+	CHECK(!c.Override());
+	CHECK(!c.Set(0, 0x1000000) && !c.Set(c.SlotCount(), 1));
+	uint32_t col;
+	CHECK(!c.LedColor(M.midStart, col) && !c.LedColor(Seg("leftEncoder")->start, col));
+
+	// LED -> slot: every LED of a button has its own colour, an encoder shares one
+	const SLedSegment *btn = &M.segments[c.Slot(firstBtn).segment];
+	CHECK(c.Set(firstBtn, 0x112233));
+	CHECK(c.LedColor(btn->start, col) && col == 0x112233u);
+	if (btn->count > 1)
+		CHECK(c.LedColor(btn->start + 1, col) && col == (uint32_t) WHEEL_LEDS_IDLE_COLOR);
+	const SLedSegment *enc = Seg("leftThumbEncoder");
+	int encSlot = -1;
+	for (int n = 0; n < c.SlotCount(); n++)
+		if (&M.segments[c.Slot(n).segment] == enc) encSlot = n;
+	CHECK(encSlot >= 0 && c.Slot(encSlot).index == WHEEL_LED_COLOR_WHOLE);
+
+	// blob: round trip, other tables rejected
+	SLedColorBlob b;
+	c.SetOverride(true);
+	c.ToBlob(b);
+	WheelLedColors d(M);
+	CHECK(d.DiffersFrom(b) && d.FromBlob(b) && !d.DiffersFrom(b) && d.Override() && d.Get(firstBtn) == 0x112233u);
+	SLedColorBlob bad = b;
+	bad.count++;
+	CHECK(!d.FromBlob(bad));
+	bad = b;
+	bad.color[0] = 0x01000000;
+	CHECK(!d.FromBlob(bad) && d.Get(0) == b.color[0]);
+	uint32_t rev = d.Revision();
+	d.ResetToDefaults();
+	CHECK(d.Revision() != rev && !d.Override() && d.Get(firstBtn) == (uint32_t) WHEEL_LEDS_IDLE_COLOR);
+
+	// on the strip: without SimHub the configured colours, live
+	SRig r;
+	WheelLedColors lc(M);
+	r.leds.SetColors(&lc);
+	r.leds.SetMode(0xFF);
+	r.Step(10);
+	CHECK(r.strip.GetLed(btn->start) == (uint32_t) WHEEL_LEDS_IDLE_COLOR);
+	CHECK(r.strip.GetLed(enc->start) == enc->fixedColor);
+	lc.Set(firstBtn, 0x00A0FF);
+	lc.Set(encSlot, 0xFF8000);
+	r.Step(2);   // redrawn right away, not only after the refresh
+	CHECK(r.strip.GetLed(btn->start) == 0x00A0FFu);
+	CHECK(r.strip.GetLed(enc->start) == 0xFF8000u && r.strip.GetLed(enc->start + enc->count - 1) == 0xFF8000u);
+	// wire order still right (RGB button driver vs GRB encoder)
+	CHECK(r.Wire(btn->start) == (IsRgb(btn->start) ? 0x00A0FFu : 0xA000FFu));
+	// SimHub: buttons from SimHub, encoder keeps its colour
+	r.SimHubAll(0x0000FF);
+	r.Step(30);
+	CHECK(r.leds.SimHubActive(r.now));
+	CHECK(r.strip.GetLed(btn->start) == 0x0000FFu && r.strip.GetLed(enc->start) == 0xFF8000u);
+	CHECK(r.strip.GetLed(0) == 0x0000FFu || FixedSeg(0));
+	// override: configured colours also with SimHub (shift/flags stay SimHub)
+	lc.SetOverride(true);
+	r.Step(2);
+	CHECK(r.strip.GetLed(btn->start) == 0x00A0FFu);
+	if (btn->count > 1)
+		CHECK(r.strip.GetLed(btn->start + 1) == (uint32_t) WHEEL_LEDS_IDLE_COLOR);
+	const SLedSegment *shift = Seg("shiftlights");
+	CHECK(r.strip.GetLed(shift->start) == 0x0000FFu);
+	lc.SetOverride(false);
+	r.Step(2);
+	CHECK(r.strip.GetLed(btn->start) == 0x0000FFu);
+}
+
 int main() {
 	printf("Wheel %s, %d LEDs\n", M.wheel, M.ledCount);
 	TestTable();
@@ -318,6 +431,7 @@ int main() {
 	TestIdleAndMode();
 	TestFixedEncoders();
 	TestIntro();
+	TestColors();
 	printf("%d ok, %d failed\n", g_ok, g_fail);
 	return g_fail ? 1 : 0;
 }

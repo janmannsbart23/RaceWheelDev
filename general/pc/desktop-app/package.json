@@ -16,7 +16,9 @@
   },
   "devDependencies": {
     "electron": "^33.4.11",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "png-to-ico": "^2.1.8",
+    "resedit": "^2.0.3"
   },
   "build": {
     "appId": "de.janlenz.racewheel",
@@ -35,11 +37,18 @@
         "nsis",
         "portable"
       ],
-      "icon": "src/assets/icon.png"
+      "icon": "src/assets/icon.png",
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "RaceWheel-${version}-Setup.exe",
+      "shortcutName": "RaceWheel"
+    },
+    "afterPack": "tools/after-pack.cjs",
+    "portable": {
+      "artifactName": "RaceWheel-${version}-portable.exe"
     }
   }
 }

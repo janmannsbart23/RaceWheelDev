@@ -29,8 +29,10 @@
 #include "WheelLeds.hpp"
 #include "WheelLedIntro.hpp"
 #include "WheelUpdateLeds.hpp"
-#include "WheelSettings.hpp"
+#include "WheelLedColors.hpp"
+#include "WheelLedConfig.hpp"
 #endif
+#include "WheelSettings.hpp"
 
 CanBus canBus(CAN_RX_PIN, CAN_TX_PIN, GPIO_OUTPUT_PIN_SEL);
 
@@ -45,6 +47,7 @@ Diagnostics diag;
 #if WHEEL_LEDS_ON_ESP
 CWS2812Strip ledStrip(WHEEL_LED_PIN, WHEEL_LED_MAP.ledCount);
 WheelLeds wheelLeds(&ledStrip, WHEEL_LED_MAP);
+WheelLedColors ledColors(WHEEL_LED_MAP); // adjustable colours (UDS 0x2030.., WheelLedConfig.hpp)
 #endif
 
 CImpulsEncoder *_encoder0;
@@ -647,6 +650,10 @@ void loop()
 
   RestorePage();
   WheelSettings::Load(); // LED settings from NVS (UDS DIDs 0x2001/0x2002), before the LED task
+#if WHEEL_LEDS_ON_ESP
+  WheelLedConfig::Init(ledColors); // LED colours from NVS + UDS DIDs 0x2030/0x2031/0x2040..
+  wheelLeds.SetColors(&ledColors);
+#endif
 
   // ####################### CAN
   canBus.initialize();

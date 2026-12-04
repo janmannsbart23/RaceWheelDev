@@ -11,7 +11,7 @@
 import * as C from '../src/shared/js/core.js';
 import { Connection } from '../src/js/connection.js';
 import { createSimulator } from '../src/js/sim.js';
-import { SETTINGS, CLUTCH_LIVE, DEV } from '../src/js/catalog.js';
+import { SETTINGS, CLUTCH_LIVE, DEV, LED_ESP, ledLabel } from '../src/js/catalog.js';
 import { FirmwareSource } from '../src/js/firmware-source.js';
 
 let ok = 0, fail = 0;
@@ -53,6 +53,27 @@ async function wheelTest(variant) {
 	check(wrong, 'falscher Schlüssel erkannt');
 	delete store.d.udsKey;
 
+	// LED-Farben im Lenkrad-ESP (ab 1.8.0)
+	{
+		const slots = dir.entries.filter((e) => e.did >= LED_ESP.first && e.did <= LED_ESP.last);
+		const want = { 1: 10, 2: 16, 3: 17, 5: 17 }[variant];
+		check(dir.byDid.has(LED_ESP.save) && dir.byDid.has(LED_ESP.override) && slots.length === want, `${slots.length} LED-Plätze im ESP-Verzeichnis`);
+		check(slots.every((e) => ledLabel(e.name).kind !== 'other'), 'alle LED-Namen bekannt');
+		const rd = async (did, type = 'u32') => (await conn.uds.read(esp, [{ did, type }])).get(did);
+		const d0 = slots[0].did;
+		const def = await rd(d0);
+		await conn.uds.write(esp, d0, 'u32', 0x123456);
+		check(await rd(d0) === 0x123456 && await rd(LED_ESP.save, 'u8') === 1, 'ESP-LED-Farbe geschrieben, ungespeichert');
+		await conn.uds.write(esp, LED_ESP.override, 'u8', 1);
+		await conn.uds.write(esp, LED_ESP.save, 'u8', 1);
+		check(await rd(LED_ESP.save, 'u8') === 0, 'ESP-LED-Farben gespeichert');
+		await conn.uds.write(esp, d0, 'u32', 0x00ff00);
+		await conn.uds.write(esp, LED_ESP.save, 'u8', 2);
+		check(await rd(d0) === 0x123456 && await rd(LED_ESP.override, 'u8') === 1, 'Verwerfen holt Gespeichertes zurück');
+		await conn.uds.write(esp, LED_ESP.save, 'u8', 3);
+		check(await rd(d0) === def && await rd(LED_ESP.override, 'u8') === 0, 'Standardfarben');
+	}
+
 	if (variant === 5) {
 		const stm = conn.device(DEV.STM);
 		check(conn.stmVariant === 5, 'STM32-Variante 5 über DID 0x0100');
@@ -91,16 +112,31 @@ async function wheelTest(variant) {
 		check(!conn.device(DEV.DISPLAY), 'kein Display');
 		const sdir = await conn.uds.directory(conn.device(DEV.STM));
 		check(!sdir.byDid.has(0x2010), 'keine Kupplungs-DIDs ohne analoge Wippen');
-		// LED-Farbe 0x210
-		const sim = conn.sim;
-		await conn.send({ id: 0x210, ext: false, data: Uint8Array.of(3, 255, 0, 0) });
-		await C.sleep(100);
-		check(sim.bus.leds && sim.bus.leds.some((d) => d[0] === 3 && d[1] === 255), '0x210 kommt am Lenkrad an');
+		if (variant === 1) {   // alte Bestückung BasicGT3: SideLeds im STM32
+			// Tasten-LED-Farben über UDS (SideLeds.cpp): RAM schreiben, speichern, verwerfen, Standard
+			const stm = conn.device(DEV.STM);
+			check(sdir.byDid.has(0x1114) && sdir.byDid.has(0x111f), 'LED-DIDs im STM32-Verzeichnis');
+			const rd = async (did, type = 'u32') => (await conn.uds.read(stm, [{ did, type }])).get(did);
+			await conn.uds.write(stm, 0x1117, 'u32', 0xff0000);
+			check(await rd(0x1117) === 0xff0000, 'LED-Farbe geschrieben');
+			check(await rd(0x111f, 'u8') === 1, 'Farbe als ungespeichert gemeldet');
+			await conn.uds.write(stm, 0x111f, 'u8', 1);
+			check(await rd(0x111f, 'u8') === 0, 'Farben gespeichert');
+			await conn.uds.write(stm, 0x1117, 'u32', 0x00ff00);
+			await conn.uds.write(stm, 0x111f, 'u8', 2);
+			check(await rd(0x1117) === 0xff0000, 'Verwerfen holt gespeicherte Farbe zurück');
+			await conn.uds.write(stm, 0x111f, 'u8', 3);
+			check(await rd(0x1117) === 0x00554a, 'Standardfarben gesetzt');
+			let rejected = false;
+			try { await conn.uds.write(stm, 0x1117, 'u32', 0x1000000); } catch { rejected = true; }
+			check(rejected, 'Wert über 0xFFFFFF abgelehnt');
+		}
 	}
 	await conn.disconnect();
 }
 
 await wheelTest(5);
 await wheelTest(1);
+await wheelTest(2);
 console.log(`${ok} Prüfungen OK, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

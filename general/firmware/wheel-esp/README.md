@@ -46,6 +46,13 @@ SimHub ──HID 0x68── Dongle 5.3.0 ──ESP-NOW-Binärpaket (EspNowLedFra
   - Grundfarbe von Tasten, Ringen und Welle: `WHEEL_LEDS_INTRO_COLOR` (Standard 0x0C30A0).
 - Farbreihenfolge je LED: WS2812B = GRB, WS2811-Tasten-Treiber (SOP-8) und 5-mm-LEDs WS2812D-F5 =
   RGB. Zeigt eine Gruppe rot ↔ grün vertauscht: `rgbRuns` in `src/WheelLedMap.hpp` anpassen.
+- Einstellbare Farben (ab 1.8.0, `src/WheelLedColors.*`, `src/WheelLedConfig.*`): jede Tasten-LED, jeder
+  Daumen-/Seiten-Encoder, jeder Joystick und jede Beschriftung hat eine eigene Farbe, die die Desktop-App per
+  UDS setzt (0x2040 + n, Name aus der LED-Tabelle, z. B. `led_leftButtonsTop_2`). Die Farben gelten ohne
+  SimHub; mit 0x2030 = 1 auch während SimHub läuft (SimHub-Farben für diese LEDs werden dann ignoriert).
+  Encoder zeigen ihre Farbe immer (`WHEEL_LEDS_FIXED_ENCODERS`). Änderungen sind sofort sichtbar, ins NVS
+  erst mit 0x2031 = 1 (2 = gespeicherten Stand zurück, 3 = Standardfarben). Standard = Verhalten bis 1.7.0
+  (Tasten usw. `WHEEL_LEDS_IDLE_COLOR`, Encoder `fixedColor`).
 - Strombegrenzung: der ESP32 schätzt den Strom aus den Farben (20 mA je Kanal bei 255 + 1 mA je
   LED) und dimmt zu helle Bilder – dauerhaft max. 1 A, kurz bis 1,5 A (alles weiß 100 % aus SimHub
   wären sonst 4–5 A). Gilt für SimHub, eigene Anzeige und Lauflicht.
@@ -167,6 +174,7 @@ Schlüssel), Status-Frames, LED-Bild und Bootloader-Belegung.
 
 ## Versionen
 
+- 1.8.0: Einstellbare LED-Farben für alle Lenkräder (`WheelLedColors.*`, `WheelLedConfig.*`, docs/settings-dids.md): je Tasten-LED, je Daumen-/Seiten-Encoder, Joystick und Beschriftung eine Farbe (UDS 0x2040 + n), 0x2030 „auch bei SimHub“, 0x2031 speichern/verwerfen/Standard; NVS `wheel`/`ledCol`. Ohne Änderung verhält sich alles wie 1.7.0. `WheelSettings.hpp` auch bei `WHEEL_LEDS_ON_ESP=0` eingebunden.
 - 1.7.0: Einstellungen per UDS für die Desktop-App (`WheelSettings.*`, docs/settings-dids.md): 0x2000 Bitepoint, 0x2001 LED-Startanimation, 0x2002 LED-Stromgrenze (sofort wirksam), 0x2003 Dashboard-Seite; Startanimation und Stromgrenze jetzt aus NVS mit den Config.hpp-Werten als Vorgabe. ESP32_Library 2.5.0 (UDS 0x2C/0x2A, periodische Daten).
 - 1.6.2: Status-Frame `0x232` jede Sekunde (Version, CAN-Zustand, Funkstatistik, Laufzeit) für den INFO-Reiter des
   Displays; 9 Seiten auf dem AdvancedDisplayWheel (Seite 8 = Pedal-Spur, Display 1.8.0), Seite 8 zeigt der PAGE-Ring

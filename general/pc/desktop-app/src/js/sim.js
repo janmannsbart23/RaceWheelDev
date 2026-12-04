@@ -285,12 +285,16 @@ export function createSimulator({ wheel = 5, loss = 0.002 } = {}) {
 	};
 
 	// ---------------------------------------------------------------- Zustand des Rads
+	// Standardfarben der BasicGT3-Tasten wie SideLeds.cpp (DEFAULT_COLORS)
+	const LED_DEFAULTS = { 0x1110: 0x0000ff, 0x1112: 0x00ff00, 0x1114: 0x550000, 0x1115: 0x000055, 0x1116: 0x005500,
+		0x1117: 0x00554a, 0x1119: 0x005500, 0x111a: 0x000055, 0x111b: 0x550000, 0x111c: 0x554a00 };
 	const st = {
 		bite: 42, ledIntro: 1, ledMax: 1500, page: 2,
 		cl: { lr: 410, lp: 3620, rr: 380, rp: 3710, dz: 3 },
 		disp: { lap: 1, fuel: 2, invalid: true, pos: true, tyre: 110, brake: 700, flags: true, link: true, banner: 3, bright: 80 },
 		radio: { rx: 18233, lost: 41, tx: 9412, fail: 3, retry: 57, full: 0, dup: 12, q: 0, canFail: 0, busoff: 0, restarts: 0, state: 0 },
 		buttons: 0n, rawL: 0, rawR: 0,
+		leds: { ram: { ...LED_DEFAULTS }, flash: { ...LED_DEFAULTS } },
 	};
 	const set = (o, k, min, max) => (v) => { if (v < min || v > max) return false; o[k] = v; return true; };
 
@@ -302,7 +306,26 @@ export function createSimulator({ wheel = 5, loss = 0.002 } = {}) {
 	const nodes = [];
 	const verNum = (n) => () => { const [a, b, c] = n.version.split('.').map(Number); return (a << 16) | (b << 8) | c; };
 
-	const esp = { type: 6, version: '1.6.2', dids: null };
+
+	// LED-Farben im Lenkrad-ESP ab 1.8.0 (wie WheelLedMap.hpp / WheelLedColors): Tasten je LED, sonst je Segment
+	const ESP_LED_SEGMENTS = {
+		1: [['leftButtonsTop', 'b', 3], ['leftThumbEncoder', 'e', 3, 0x0000ff], ['leftButtonsBot', 'b', 1], ['rightButtonsBot', 'b', 1],
+			['rightThumbEncoder', 'e', 3, 0x00ff00], ['rightButtonsTop', 'b', 3]],
+		2: [['leftThumbEncoder', 'e', 3, 0x0000ff], ['leftButtonsTop', 'b', 5], ['leftSideEncoder', 'e', 2, 0xffffff], ['leftJoystick', 'j', 8],
+			['rightJoystick', 'j', 8], ['rightSideEncoder', 'e', 2, 0xffffff], ['rightButtonsTop', 'b', 5], ['rightThumbEncoder', 'e', 3, 0x00ff00]],
+		3: [['leftThumbEncoder', 'e', 3, 0x0000ff], ['leftButtonsTop', 'b', 3], ['leftSideEncoder', 'e', 3, 0xffffff], ['leftButtonsBot', 'b', 2],
+			['leftTitle', 't', 3], ['middleTitle', 't', 3], ['rightTitle', 't', 3], ['rightButtonsBot', 'b', 2], ['rightSideEncoder', 'e', 3, 0xffffff],
+			['rightButtonsTop', 'b', 3], ['rightThumbEncoder', 'e', 3, 0x00ff00]],
+	};
+	const espLedSlots = [];
+	for (const [seg, kind, count, def = 0] of ESP_LED_SEGMENTS[wheel === 5 ? 3 : wheel] || []) {
+		if (kind === 'b') for (let k = 1; k <= count; k++) espLedSlots.push({ name: `led_${seg}_${k}`, def });
+		else espLedSlots.push({ name: `led_${seg}`, def });
+	}
+	const espLedDefaults = () => ({ override: 0, colors: espLedSlots.map((x) => x.def) });
+	st.espLeds = { ram: espLedDefaults(), flash: null };   // flash null = nichts gespeichert (Standard)
+	const espLedSaved = () => st.espLeds.flash || espLedDefaults();
+	const esp = { type: 6, version: '1.8.0', dids: null };
 	esp.dids = () => [
 		...common(verNum(espNode)),
 		{ did: 0x1001, name: 'bitepoint', type: T.u8, access: RO, get: () => st.bite },
@@ -314,6 +337,21 @@ export function createSimulator({ wheel = 5, loss = 0.002 } = {}) {
 		{ did: 0x2001, name: 'set_led_intro', type: T.u8, access: RW, get: () => st.ledIntro, set: (v) => { if (![0, 1, 2, 3, 9].includes(v)) return false; st.ledIntro = v; return true; } },
 		{ did: 0x2002, name: 'set_led_max_ma', type: T.u16, access: RW, get: () => st.ledMax, set: (v) => { if (v && (v < 500 || v > 3000)) return false; st.ledMax = v; return true; } },
 		...(hasDisplay ? [{ did: 0x2003, name: 'set_page', type: T.u8, access: RW, get: () => st.page, set: set(st, 'page', 0, 8) }] : []),
+		...(espLedSlots.length ? [
+			{ did: 0x2030, name: 'set_led_override', type: T.u8, access: RW, get: () => st.espLeds.ram.override,
+				set: (v) => { if (v > 1) return false; st.espLeds.ram.override = v; return true; } },
+			{ did: 0x2031, name: 'led_colors_save', type: T.u8, access: RW,
+				get: () => (JSON.stringify(st.espLeds.ram) !== JSON.stringify(espLedSaved()) ? 1 : 0),
+				set: (v) => {
+					if (v === 1) st.espLeds.flash = structuredClone(st.espLeds.ram);
+					else if (v === 2) st.espLeds.ram = structuredClone(espLedSaved());
+					else if (v === 3) st.espLeds.ram = espLedDefaults();
+					else return false;
+					return true;
+				} },
+			...espLedSlots.map((x, n) => ({ did: 0x2040 + n, name: x.name, type: T.u32, access: RW, get: () => st.espLeds.ram.colors[n],
+				set: (v) => { if (v > 0xffffff) return false; st.espLeds.ram.colors[n] = v; return true; } })),
+		] : []),
 	];
 	const espNode = new SimNode(bus, { type: 6, version: esp.version, dids: [] });
 	espNode.dids = esp.dids(); espNode.byDid = new Map(espNode.dids.map((d) => [d.did, d]));
@@ -333,6 +371,21 @@ export function createSimulator({ wheel = 5, loss = 0.002 } = {}) {
 				{ did: 0x2015, name: 'cl_reset_auto', type: T.bool, access: RW, get: () => false, set: () => { Object.assign(st.cl, { lr: 0, lp: 0, rr: 0, rp: 0 }); return true; } },
 				{ did: 0x2018, name: 'cl_raw_left', type: T.u16, access: RO, get: () => st.rawL },
 				{ did: 0x2019, name: 'cl_raw_right', type: T.u16, access: RO, get: () => st.rawR },
+			] : []),
+			...(wheel === 1 ? [
+				...[[0x1110, 'led_enc_thumb_l'], [0x1112, 'led_enc_thumb_r'], [0x1114, 'led_btn_l_top_0'], [0x1115, 'led_btn_l_top_1'],
+					[0x1116, 'led_btn_l_top_2'], [0x1117, 'led_btn_l_bot_0'], [0x1119, 'led_btn_r_top_0'], [0x111a, 'led_btn_r_top_1'],
+					[0x111b, 'led_btn_r_top_2'], [0x111c, 'led_btn_r_bot_0']].map(([did, name]) =>
+					({ did, name, type: T.u32, access: RW, get: () => st.leds.ram[did] ?? 0, set: (v) => { if (v > 0xffffff) return false; st.leds.ram[did] = v; return true; } })),
+				{ did: 0x111f, name: 'led_colors_save', type: T.u8, access: RW,
+					get: () => (JSON.stringify(st.leds.ram) !== JSON.stringify(st.leds.flash) ? 1 : 0),
+					set: (v) => {
+						if (v === 1) st.leds.flash = { ...st.leds.ram };
+						else if (v === 2) st.leds.ram = { ...st.leds.flash };
+						else if (v === 3) st.leds.ram = { ...LED_DEFAULTS };
+						else return false;
+						return true;
+					} },
 			] : []),
 		];
 		n.byDid = new Map(n.dids.map((d) => [d.did, d]));
@@ -368,7 +421,6 @@ export function createSimulator({ wheel = 5, loss = 0.002 } = {}) {
 		toDevQ.push(3 + Math.random() * 5, () => {
 			if (bus.closed || Math.random() < loss) return;   // gelegentlich verloren
 			for (const fn of devListeners) fn(f);
-			if (!f.ext && f.id === 0x210) bus.leds = [...(bus.leds || []), f.data];
 		});
 		return 'Z\r';
 	};

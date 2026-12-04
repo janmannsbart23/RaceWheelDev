@@ -31,6 +31,23 @@ Fehlt ein DID, steht die Einstellung ausgegraut mit „braucht neuere Firmware�
 
 Die schon vorhandenen Live-DIDs (0x1001 Bitepoint, 0x0120–0x012B Funk/CAN) bleiben nur lesbar.
 
+### LED-Farben (ab 1.8.0, alle Lenkräder, nur mit `WHEEL_LEDS_ON_ESP=1`)
+
+| DID | Name | Typ | Bereich | Bedeutung |
+|---|---|---|---|---|
+| 0x2030 | set_led_override | u8 | 0/1 | 0 = Farben nur ohne SimHub, 1 = auch während SimHub läuft |
+| 0x2031 | led_colors_save | u8 | schreiben 1/2/3 | 1 = ins NVS speichern, 2 = gespeicherten Stand zurück, 3 = Standardfarben; lesen: 1 = ungespeicherte Änderungen |
+| 0x2040 + n | led_… | u32 | 0x000000–0xFFFFFF | Farbe 0x00RRGGBB von Platz n |
+
+Plätze in Kettenreihenfolge aus `WheelLedMap.hpp`: je Tasten-LED einer (`led_leftButtonsTop_1` …),
+je Daumen-/Seiten-Encoder, Joystick und Beschriftung einer für alle LEDs (`led_leftThumbEncoder` …).
+Wie viele es gibt, steht im DID-Verzeichnis (BasicGT3 10, AdvancedGT3 16, AdvancedDisplay 17). Anders
+als die übrigen Einstellungen wirken Farbe und 0x2030 sofort, dauerhaft aber erst mit 0x2031 = 1 –
+so kann man in der App Farben ausprobieren.
+
+Alte Bestückung (der STM32 treibt die Kette, nur BasicGT3): `SideLeds.cpp` im STM32 mit 0x1110–0x111C
+(u32) und 0x111F (wie 0x2031). Die App nimmt die ESP-DIDs, wenn es sie gibt, sonst diese.
+
 ## Lenkrad-STM32 (Typ 5) – nur Räder mit analogen Kupplungswippen
 
 | DID | Name | Typ | Bereich | Bedeutung |

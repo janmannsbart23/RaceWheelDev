@@ -31,6 +31,12 @@ npm run dist       # Windows-Installer + portable .exe nach dist/
 `src/shared/` (nicht im Git). SLCAN, ISO-TP, UDS, Flash-Ablauf und USB-Installation gibt es damit
 nur einmal – Änderungen im Web-Flasher gelten auch hier.
 
+`npm run dist` erzeugt `dist/RaceWheel-<version>-Setup.exe` (Installer) und
+`dist/RaceWheel-<version>-portable.exe` (ohne Installation startbar). Icon und Versionsinfo der exe
+setzt `tools/after-pack.cjs` in reinem JavaScript (kein rcedit/Wine nötig). Die exe ist nicht
+signiert: Windows SmartScreen zeigt beim ersten Start „Unbekannter Herausgeber“ → „Weitere
+Informationen“ → „Trotzdem ausführen“.
+
 **SimHub**: Den Dongle-Port kann nur ein Programm öffnen. SimHub (bzw. das RaceWheel-Plugin) vorher
 schließen.
 

@@ -10,13 +10,13 @@
  * Einstellungen – die Konfigurationsseiten des AdvancedDisplayWheel (SETTINGS, CLUTCH SETUP) als
  * Desktop-Seite, für alle Lenkräder. Werte liegen in den Geräten (UDS-DIDs, siehe catalog.js und
  * docs/settings-dids.md); was ein Gerät nicht anbietet, steht ausgegraut mit Hinweis da.
- * Dazu: Kupplungs-Kalibrierung (analoge Wippen) und Tasten-LED-Farben (BasicGT3, Frame 0x210).
+ * Dazu: Kupplungs-Kalibrierung (analoge Wippen) und LED-Farben (Lenkrad-ESP ab 1.8.0, alte BasicGT3-Bestückung im STM32).
  */
 import { el, toast, confirmBox } from '../ui.js';
-import { DEV, DEVICE_NAMES, SETTINGS, SETTING_GROUPS, CLUTCH_LIVE, CLUTCH_RESET_DID, LED_SLOTS } from '../catalog.js';
+import { DEV, DEVICE_NAMES, SETTINGS, SETTING_GROUPS, CLUTCH_LIVE, CLUTCH_RESET_DID, LED_ESP, LED_STM, LED_KINDS, ledLabel } from '../catalog.js';
 
 export function render(ctx) {
-	const { conn, store } = ctx;
+	const { conn } = ctx;
 	const node = el('div');
 	let loaded = null;          // { wheel, devs: Map type -> {dev, dir}, values: Map key -> value, avail: Map key -> reason|null }
 	const pending = new Map();  // key -> neuer Wert
@@ -24,6 +24,7 @@ export function render(ctx) {
 	let loading = false;
 	let disposed = false;
 	let wizard = null;
+	let leds = null;            // { dev, source, slots, colors: Map did -> '#rrggbb', override, unsaved, busy, error }
 
 	async function load() {
 		if (loading || !conn.connected) return;
@@ -58,6 +59,7 @@ export function render(ctx) {
 			}
 		}
 		for (const s of list) if (!devs.get(s.dev)?.dev) avail.set(s.key, `${DEVICE_NAMES[s.dev]} nicht erreichbar`);
+		leds = wheel?.ledSlots ? await loadLeds() : null;
 		loaded = { wheel, devs, values, avail, list };
 		pending.clear();
 		rowState.clear();
@@ -218,26 +220,121 @@ export function render(ctx) {
 		} catch (e) { toast(e.message, 'err'); }
 	}
 
-	// ---------------------------------------------------------------- Tasten-LEDs (BasicGT3)
-	function ledCard(w) {
-		const slots = LED_SLOTS[w.id];
-		const keyName = `ledColors.${conn.live.dongle?.wheelMac || w.id}`;
-		const colors = { ...(store.get(keyName) || {}) };
-		const send = async () => {
-			for (const s of slots) {
-				const c = colors[s.id] || '#000000';
-				const n = parseInt(c.slice(1), 16);
-				await conn.send({ id: 0x210, ext: false, data: Uint8Array.of(s.id, (n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff) });
+	// ---------------------------------------------------------------- LED-Farben
+	const hex = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0').slice(-6);
+
+	/** Wo liegen die Farben? Lenkrad-ESP ab 1.8.0 (alle Lenkräder), sonst STM32 SideLeds (alte BasicGT3-Bestückung) */
+	async function findLedSource() {
+		const esp = conn.device(DEV.ESP);
+		let espDir = null;
+		if (esp && !esp.bootloader) {
+			espDir = await conn.uds.directory(esp);
+			if (espDir.byDid.has(LED_ESP.save)) {
+				const slots = espDir.entries.filter((e) => e.did >= LED_ESP.first && e.did <= LED_ESP.last)
+					.map((e) => ({ did: e.did, name: e.name, ...ledLabel(e.name) }));
+				return { source: 'esp', dev: esp, save: LED_ESP.save, override: espDir.byDid.has(LED_ESP.override) ? LED_ESP.override : null, slots };
 			}
-			toast('LED-Farben gesendet', 'ok');
-		};
-		return el('div', { class: 'card' },
-			el('div', { class: 'row' }, el('h2', { class: 'grow' }, 'Tasten-LEDs'),
-				el('button', { class: 'primary small', onclick: send }, 'An Lenkrad senden')),
-			el('p', { class: 'sub' }, 'Farbe je Taste (Frame 0x210, wie im SimHub-Plugin). Das STM32 speichert sie nicht – die App merkt sie sich je Lenkrad; SimHub schickt beim Start seine eigenen.'),
-			el('div', { class: 'swatch-grid' }, slots.map((s) => el('label', { class: 'swatch' },
-				el('input', { type: 'color', value: colors[s.id] || '#000000', onchange: (e) => { colors[s.id] = e.target.value; store.set(keyName, colors); } }),
-				s.label))));
+		}
+		const stm = conn.device(DEV.STM);
+		if (stm && !stm.bootloader) {
+			const dir = await conn.uds.directory(stm);
+			if (dir.byDid.has(LED_STM.save)) {
+				const slots = LED_STM.slots.filter((x) => dir.byDid.has(x.did)).map((x) => ({ ...x, ...ledLabel(x.name) }));
+				return { source: 'stm', dev: stm, save: LED_STM.save, override: null, slots };
+			}
+		}
+		if (!esp) return { error: `${DEVICE_NAMES[DEV.ESP]} nicht erreichbar` };
+		if (espDir?.incomplete) return { error: 'Verzeichnis unvollständig (Funk) – neu laden' };
+		return { error: 'Die Lenkrad-ESP-Firmware bietet die LED-Farben noch nicht an – dafür Lenkrad-ESP 1.8.0 oder neuer aufspielen (Seite Firmware).' };
+	}
+
+	async function loadLeds() {
+		const out = { dev: null, source: null, slots: [], colors: new Map(), override: false, unsaved: false, busy: false, error: null };
+		try {
+			const src = await findLedSource();
+			if (src.error) { out.error = src.error; return out; }
+			Object.assign(out, src);
+			const entries = [...out.slots.map((x) => ({ did: x.did, type: 'u32' })), { did: out.save, type: 'u8' }];
+			if (out.override) entries.push({ did: out.override, type: 'u8' });
+			const v = await conn.uds.read(out.dev, entries);
+			for (const x of out.slots) if (v.has(x.did)) out.colors.set(x.did, hex(v.get(x.did)));
+			out.unsaved = v.get(out.save) === 1;
+			out.overrideOn = out.override ? v.get(out.override) === 1 : false;
+			if (!out.colors.size) out.error = 'LED-Farben konnten nicht gelesen werden';
+		} catch (e) {
+			out.error = `Lesen fehlgeschlagen: ${e.message}`;
+		}
+		return out;
+	}
+
+	async function setLed(did, color) {
+		try {
+			await conn.uds.write(leds.dev, did, 'u32', parseInt(color.slice(1), 16));
+			leds.colors.set(did, color);
+			leds.unsaved = true;
+		} catch (e) {
+			toast(`LED-Farbe: ${e.message}`, 'err');
+		}
+		draw();
+	}
+
+	async function setOverride(on) {
+		try {
+			await conn.uds.write(leds.dev, leds.override, 'u8', on ? 1 : 0);
+			leds.overrideOn = on;
+			leds.unsaved = true;
+		} catch (e) {
+			toast(e.message, 'err');
+		}
+		draw();
+	}
+
+	async function ledCommand(cmd, okText) {
+		leds.busy = true;
+		draw();
+		try {
+			await conn.uds.write(leds.dev, leds.save, 'u8', cmd);
+			toast(okText, 'ok');
+			leds = await loadLeds();
+		} catch (e) {
+			toast(e.message, 'err');
+			leds.busy = false;
+		}
+		draw();
+	}
+
+	function ledCard() {
+		const head = el('div', { class: 'row' }, el('h2', { class: 'grow' }, 'LED-Farben'),
+			leds.error ? null : el('span', { class: leds.unsaved ? 'warn-text' : 'muted' }, leds.unsaved ? 'nicht im Lenkrad gespeichert' : 'gespeichert'));
+		if (leds.error) {
+			return el('div', { class: 'card' }, head, el('p', { class: 'sub' }, leds.error));
+		}
+		const swatch = (x) => el('label', { class: 'swatch', title: x.hint || x.name || '' },
+			el('input', { type: 'color', value: leds.colors.get(x.did) || '#000000', disabled: leds.busy || !leds.colors.has(x.did),
+				onchange: (e) => setLed(x.did, e.target.value) }),
+			x.hint ? `${x.label} (${x.hint})` : x.label);
+		const sections = LED_KINDS.map((k) => {
+			const items = leds.slots.filter((x) => x.kind === k.id);
+			if (!items.length) return null;
+			return el('div', { style: { marginTop: '12px' } },
+				el('h3', { style: { margin: '4px 0' } }, k.title),
+				k.hint ? el('p', { class: 'sub', style: { margin: '0 0 6px' } }, k.hint) : null,
+				el('div', { class: 'swatch-grid' }, items.map(swatch)));
+		});
+		const intro = leds.source === 'stm'
+			? 'Farben im STM32 (alte Bestückung, der STM32 treibt die LED-Kette). Treibt der Lenkrad-ESP die Kette, wirken sie nicht – dann Lenkrad-ESP 1.8.0 aufspielen.'
+			: 'Eine Änderung ist sofort am Lenkrad zu sehen; „Im Lenkrad speichern“ behält sie auch nach dem Ausschalten. Tasten, Joysticks und Beschriftung zeigen diese Farben, solange SimHub die LEDs nicht steuert.';
+		return el('div', { class: 'card' }, head,
+			el('p', { class: 'sub' }, intro),
+			leds.override ? el('label', { class: 'row', style: { gap: '8px', marginTop: '8px' } },
+				el('input', { type: 'checkbox', checked: !!leds.overrideOn, disabled: leds.busy, onchange: (e) => setOverride(e.target.checked) }),
+				el('span', {}, 'Diese Farben auch verwenden, während SimHub läuft (SimHub-Farben für Tasten, Joysticks und Beschriftung werden ignoriert)')) : null,
+			sections,
+			el('div', { class: 'row', style: { marginTop: '12px', gap: '8px' } },
+				el('span', { class: 'grow' }),
+				el('button', { class: 'small', disabled: leds.busy, onclick: () => ledCommand(3, 'Standardfarben gesetzt (noch nicht gespeichert)') }, 'Standardfarben'),
+				el('button', { class: 'small', disabled: leds.busy || !leds.unsaved, onclick: () => ledCommand(2, 'Gespeicherte Farben wiederhergestellt') }, 'Verwerfen'),
+				el('button', { class: 'primary small', disabled: leds.busy || !leds.unsaved, onclick: () => ledCommand(1, 'LED-Farben im Lenkrad gespeichert') }, 'Im Lenkrad speichern')));
 	}
 
 	// ---------------------------------------------------------------- Zeichnen
@@ -271,7 +368,7 @@ export function render(ctx) {
 					loaded.list.filter((s) => s.calib).map(row)) : null));
 			if (calib) cards.push(clutchWizard());
 		}
-		if (w?.ledSlots) cards.push(ledCard(w));
+		if (leds) cards.push(ledCard());
 		if (loaded.list.some((s) => /unvollständig/.test(loaded.avail.get(s.key) || ''))) {
 			cards.unshift(el('div', { class: 'note warn' }, 'Ein Teil des DID-Verzeichnisses kam über Funk nicht an. „Neu laden“ versucht es nochmal.'));
 		}

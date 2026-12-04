@@ -83,6 +83,17 @@ bool WheelLeds::SimHubActive(uint32_t nowMs) const
     return _simSeen && !_simOff && (uint32_t)(nowMs - _lastPacketMs) <= WHEEL_LEDS_SIMHUB_TIMEOUT_MS;
 }
 
+// colour of LED i of a button/joystick/label/encoder segment (adjustable since 1.8.0)
+uint32_t WheelLeds::StaticColor(const SLedSegment &seg, int i) const
+{
+    uint32_t c;
+    if (_colors && _colors->LedColor((uint8_t)(seg.start + i), c))
+    {
+        return c;
+    }
+    return seg.group == eLedGroup::ENCODER && WHEEL_LEDS_FIXED_ENCODERS ? seg.fixedColor : (uint32_t)WHEEL_LEDS_IDLE_COLOR;
+}
+
 void WheelLeds::DrawIdle()
 {
     _strip->SetAllLeds(0);
@@ -102,11 +113,28 @@ void WheelLeds::DrawIdle()
         case eLedGroup::TITLE:
             for (int i = 0; i < seg.count; i++)
             {
-                _strip->SetLed(seg.start + i, (uint32_t)WHEEL_LEDS_IDLE_COLOR);
+                _strip->SetLed(seg.start + i, StaticColor(seg, i));
             }
             break;
         default:
             break;
+        }
+    }
+}
+
+// "override": adjustable colours also while SimHub runs (buttons, joysticks, labels)
+void WheelLeds::DrawOverride()
+{
+    for (uint8_t s = 0; s < _map.segmentCount; s++)
+    {
+        const SLedSegment &seg = _map.segments[s];
+        if (seg.group == eLedGroup::BUTTON || seg.group == eLedGroup::JOYSTICK || seg.group == eLedGroup::TITLE ||
+            (seg.group == eLedGroup::ENCODER && !WHEEL_LEDS_FIXED_ENCODERS))
+        {
+            for (int i = 0; i < seg.count; i++)
+            {
+                _strip->SetLed(seg.start + i, StaticColor(seg, i));
+            }
         }
     }
 }
@@ -222,7 +250,7 @@ void WheelLeds::DrawFixedEncoders()
         {
             for (int i = 0; i < seg.count; i++)
             {
-                _strip->SetLed(seg.start + i, seg.fixedColor);
+                _strip->SetLed(seg.start + i, StaticColor(seg, i));
             }
         }
         else if (seg.group == eLedGroup::RING)
@@ -240,6 +268,11 @@ bool WheelLeds::Update(uint32_t nowMs)
         _wasActive = active;
         _dirty = true; // switch SimHub <-> own display
     }
+    if (_colors && _colors->Revision() != _colorRev)
+    {
+        _colorRev = _colors->Revision();
+        _dirty = true; // colour changed via UDS
+    }
     if (!_dirty && (uint32_t)(nowMs - _lastShowMs) < WHEEL_LEDS_REFRESH_MS)
     {
         return false;
@@ -249,6 +282,10 @@ bool WheelLeds::Update(uint32_t nowMs)
         for (int i = 0; i < _map.ledCount; i++)
         {
             _strip->SetLed(i, _sim[i * 3], _sim[i * 3 + 1], _sim[i * 3 + 2]);
+        }
+        if (_colors && _colors->Override())
+        {
+            DrawOverride();
         }
         if (WHEEL_LEDS_MODE_OVERLAY)
         {

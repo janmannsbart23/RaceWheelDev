@@ -30,10 +30,10 @@ export const DEVICE_NAMES = {
  */
 export const WHEELS = {
 	1: { id: 'basicgt3', name: 'BasicGT3', display: false, analogClutch: false, ledSlots: true },
-	2: { id: 'advancedgt3', name: 'AdvancedGT3', display: false, analogClutch: false },
-	3: { id: 'advanceddisplay', name: 'AdvancedDisplayWheel', display: true, analogClutch: false },
+	2: { id: 'advancedgt3', name: 'AdvancedGT3', display: false, analogClutch: false, ledSlots: true },
+	3: { id: 'advanceddisplay', name: 'AdvancedDisplayWheel', display: true, analogClutch: false, ledSlots: true },
 	4: { id: 'wirelessdisplay', name: 'WirelessDisplay', display: true, analogClutch: false, noStm: true },
-	5: { id: 'advanceddisplayclutch', name: 'AdvancedDisplayWheel Clutch', display: true, analogClutch: true },
+	5: { id: 'advanceddisplayclutch', name: 'AdvancedDisplayWheel Clutch', display: true, analogClutch: true, ledSlots: true },
 };
 
 /** Lenkrad aus ESP-Variante und (optional) STM32-Variante bestimmen */
@@ -44,16 +44,49 @@ export function wheelFor(espVariant, stmVariant) {
 }
 
 /*
- * Tasten-LEDs BasicGT3: feste Slots wie im SimHub-Plugin (WheelProfiles.cs), Frame 0x210 [slot R G B].
- * Slot 0 von "rechts oben" fehlt absichtlich: den steuert die Pit-Limiter-Telemetrie.
+ * LED-Farben (Tasten, Daumen-/Seiten-Encoder, Joysticks, Beschriftung).
+ *
+ * Lenkrad-ESP ab 1.8.0 (treibt die Kette bei allen Lenkrädern): Plätze 0x2040 + n, u32 0x00RRGGBB,
+ * Namen aus der LED-Tabelle der Firmware („led_leftButtonsTop_2“), Anzahl aus dem DID-Verzeichnis.
+ * LED_ESP.override 0 = nur ohne SimHub, 1 = auch mit SimHub. LED_ESP.save: schreiben 1 = speichern,
+ * 2 = verwerfen, 3 = Standardfarben; lesen 1 = ungespeichert. Farben wirken sofort (RAM).
+ *
+ * Alte Bestückung BasicGT3 (STM32 treibt die Kette): SideLeds.cpp im STM32, gleiche Logik.
  */
-export const LED_SLOTS = {
-	basicgt3: [
-		{ id: 0, label: 'Links oben 1' }, { id: 1, label: 'Links oben 2' }, { id: 2, label: 'Links oben 3' },
-		{ id: 3, label: 'Links unten' }, { id: 4, label: 'Rechts oben 1' }, { id: 5, label: 'Rechts oben 2' },
-		{ id: 6, label: 'Rechts unten' }, { id: 7, label: 'Daumenencoder links' }, { id: 8, label: 'Daumenencoder rechts' },
+export const LED_ESP = { first: 0x2040, last: 0x205f, override: 0x2030, save: 0x2031 };
+export const LED_STM = {
+	save: 0x111f,
+	slots: [
+		{ did: 0x1114, name: 'led_leftButtonsTop_1' }, { did: 0x1115, name: 'led_leftButtonsTop_2' }, { did: 0x1116, name: 'led_leftButtonsTop_3' },
+		{ did: 0x1117, name: 'led_leftButtonsBot_1' }, { did: 0x1110, name: 'led_leftThumbEncoder' },
+		{ did: 0x1119, name: 'led_rightButtonsTop_1', hint: 'im Spiel Pit-Limiter' }, { did: 0x111a, name: 'led_rightButtonsTop_2' },
+		{ did: 0x111b, name: 'led_rightButtonsTop_3' }, { did: 0x111c, name: 'led_rightButtonsBot_1' }, { did: 0x1112, name: 'led_rightThumbEncoder' },
 	],
 };
+
+const LED_SEGMENT_NAMES = {
+	leftButtonsTop: ['button', 'Taste links oben'], leftButtonsBot: ['button', 'Taste links unten'],
+	rightButtonsTop: ['button', 'Taste rechts oben'], rightButtonsBot: ['button', 'Taste rechts unten'],
+	leftThumbEncoder: ['encoder', 'Daumenencoder links'], rightThumbEncoder: ['encoder', 'Daumenencoder rechts'],
+	leftSideEncoder: ['encoder', 'Seitenencoder links'], rightSideEncoder: ['encoder', 'Seitenencoder rechts'],
+	leftJoystick: ['joystick', 'Joystick links'], rightJoystick: ['joystick', 'Joystick rechts'],
+	leftTitle: ['title', 'Beschriftung links'], middleTitle: ['title', 'Beschriftung Mitte'], rightTitle: ['title', 'Beschriftung rechts'],
+};
+export const LED_KINDS = [
+	{ id: 'button', title: 'Tasten' },
+	{ id: 'encoder', title: 'Encoder', hint: 'Zeigen ihre Farbe immer, auch während SimHub läuft.' },
+	{ id: 'joystick', title: 'Joysticks' },
+	{ id: 'title', title: 'Beschriftung' },
+	{ id: 'other', title: 'Weitere' },
+];
+
+/** Firmware-Name eines LED-Platzes → { kind, label } */
+export function ledLabel(name) {
+	const m = /^led_([A-Za-z]+?)(?:_(\d+))?$/.exec(name || '');
+	const seg = m && LED_SEGMENT_NAMES[m[1]];
+	if (!seg) return { kind: 'other', label: name || '?' };
+	return { kind: seg[0], label: m[2] ? `${seg[1]} ${m[2]}` : seg[1] };
+}
 
 /*
  * Einstellungen. Felder:
