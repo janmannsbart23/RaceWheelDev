@@ -86,6 +86,8 @@ static void race_data(void) {
 	s_d.throttle = 100; s_d.brake = 0;
 	s_d.fuel_laps_d = 84; s_d.fuel_l_d = 423; s_d.air_temp_d = 241; s_d.road_temp_d = 318;
 	s_d.delta_ms = -234; s_d.last_lap_ms = 105234; s_d.best_lap_ms = 104871;
+	s_d.race_info_ok = true; s_d.gap_ahead_cs = 87; s_d.gap_behind_cs = 214;   /* 0x20E */
+	s_d.session_left_s = 1425; s_d.session_laps_left = DASH_LAPS_NONE;
 }
 
 int main(void) {
@@ -167,6 +169,13 @@ int main(void) {
 	s_d.page = 1; run(500);
 	s_d.lap_invalid = true; run(200);
 	save_bmp("26_orig_second_sectors_invalid");
+	s_d.page = 2; run(6000); save_bmp("36_race_lap_invalid");
+	s_d.lap_invalid = false; s_d.gap_ahead_cs = DASH_GAP_NONE; s_d.gap_behind_cs = 64;   /* leading, under pressure */
+	s_d.session_left_s = DASH_GAP_NONE; s_d.session_laps_left = 3; run(300); save_bmp("37_race_leader_laps");
+	s_d.gap_ahead_cs = 1234; s_d.gap_behind_cs = 12000; s_d.session_left_s = 4980; s_d.session_laps_left = DASH_LAPS_NONE;
+	run(300); save_bmp("38_race_big_gaps_hours");
+	s_d.race_info_ok = false; run(300); save_bmp("39_race_without_0x20E");
+	s_d.race_info_ok = true; s_d.gap_ahead_cs = 87; s_d.gap_behind_cs = 214; s_d.session_left_s = 1425;
 	s_d.lap_invalid = false;
 
 	puts("F1 (page 4):");

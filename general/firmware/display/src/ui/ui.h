@@ -79,6 +79,9 @@ extern "C" {
 #define DASH_F1_AERO_PARTIAL   0x80u
 
 /* firmware update (0x230 byte 1, same values as RW_UPD_* in RaceWheelCan.h) */
+#define DASH_GAP_NONE          0xFFFFu   /* gap / session time unknown (0x20E) */
+#define DASH_LAPS_NONE         0xFFu
+
 #define DASH_UPD_IDLE          0u
 #define DASH_UPD_ANNOUNCE      1u
 #define DASH_UPD_BOOTLOADER    2u
@@ -134,6 +137,13 @@ typedef struct {
 	uint8_t sector;             /* current sector 1..sector_count, 0 = unknown */
 	uint8_t sector_count;       /* sectors of the track */
 	bool lap_invalid;           /* current lap invalid */
+
+	/* race info (0x20E, RACE info strip) */
+	bool race_info_ok;          /* 0x20E fresh */
+	uint16_t gap_ahead_cs;      /* gap to the car ahead in 1/100 s, DASH_GAP_NONE = none / unknown */
+	uint16_t gap_behind_cs;     /* gap to the car behind */
+	uint16_t session_left_s;    /* session time left in s, DASH_GAP_NONE = unknown / no time limit */
+	uint8_t session_laps_left;  /* laps left, 0xFF = unknown */
 
 	/* F1 25: Hybrid, DRS, Active Aero, Overtake (0x20A) */
 	bool f1_ok;                 /* 0x20A fresh */

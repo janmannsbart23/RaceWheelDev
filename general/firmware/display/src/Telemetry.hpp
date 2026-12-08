@@ -25,6 +25,8 @@
 #define TELEMETRY_STATUS_TIMEOUT_MS  300u
 /* 0x20C (sector) older than this -> no sector display (ms) */
 #define TELEMETRY_SECTOR_TIMEOUT_MS  1500u
+/* 0x20E (gaps, session time) older than this -> not shown (ms) */
+#define TELEMETRY_RACE_INFO_TIMEOUT_MS 3000u
 /* 0x20A (F1) older than this -> F1 displays grey (ms) */
 #define TELEMETRY_F1_TIMEOUT_MS      1500u
 /* Limiter bit blinks (old scripts without bit 2): counts as on for this long after the last 1 (ms) */

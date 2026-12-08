@@ -9,24 +9,40 @@
 /*
  * ui_race.c - RACE page (page 0): all values at a glance
  *
- *   left:   delta, last / best lap, fuel, position / lap
+ *   top:    info strip (since 1.10.0, where the RPM bar was): position / lap, gaps ahead / behind (red when the
+ *           lap is invalid), session time or laps left + track temperature
+ *   left:   delta + predicted lap, last / best lap, fuel
  *   centre: gear (ui_common.c), speed, multiswitch
- *   right:  TC / ABS / MAP / BB, tyres (temperature + pressure; tap: brake temperature)
+ *   right:  TC / ABS / MAP / BB, tyres (temperature + pressure; tap: brake temperature), air temperature
+ *
+ * Gaps and session time come from 0x20E (SimHub CAN_0x20E.js), the predicted lap is best lap + live delta.
+ *
+ * No RPM bar: the shift light is shown by the real LEDs directly above the display.
  */
 #include <stdlib.h>
 #include "ui_internal.h"
 
 #define DELTA_RANGE_MS  2000    /* full bar = +-2 s */
+#define STRIP_Y         12      /* info strip at the top */
+#define STRIP_H         40
+#define FUEL_LOW_D      20      /* fuel for less than 2.0 laps -> orange */
+#define GAP_CLOSE_CS    100     /* gap below 1.0 s: ahead green (attack), behind orange (defend) */
+#define PRED_MAX_DELTA  10000   /* |delta| from 10 s on no predicted lap (meaningless, and the delta text gets wide) */
 
 
 static lv_obj_t *s_page;
 
 /* links */
 static lv_obj_t *s_delta_tile, *s_delta_val, *s_delta_bar, *s_sec[SECTOR_MAX];
+static lv_obj_t *s_pred_cap, *s_pred_val;
 static lv_obj_t *s_last_tile, *s_last_val;
 static lv_obj_t *s_best_tile, *s_best_val;
 static lv_obj_t *s_fuel_tile, *s_fuel_val, *s_fuel_laps;
+
+/* info strip */
 static lv_obj_t *s_pos_tile, *s_pos_val, *s_lap_val;
+static lv_obj_t *s_gap_tile, *s_ahead_val, *s_behind_val, *s_invalid;
+static lv_obj_t *s_sess_tile, *s_sess_cap, *s_sess_val, *s_track_val;
 
 /* centre */
 static lv_obj_t *s_speed_val, *s_speed_unit, *s_mode_tile, *s_mode_val;
@@ -39,7 +55,7 @@ typedef struct {
 } setting_tile_t;
 static setting_tile_t s_set[4];   /* TC, ABS, BB, MAP */
 
-static lv_obj_t *s_tyre_tile, *s_tyre_head, *s_tyre_val[4], *s_tyre_press[4], *s_tyre_zone[4][3], *s_ambient;
+static lv_obj_t *s_tyre_tile, *s_tyre_head, *s_tyre_val[4], *s_tyre_press[4], *s_tyre_zone[4][3], *s_air_val;
 static uint8_t s_tyre_mode;       /* 0 tyres, 1 brake temperature */
 
 /* ---------------------------------------------------------------- Layout */
@@ -66,21 +82,62 @@ static void tyre_clicked(lv_event_t *e) {
 }
 
 /* Tyre tile 250 x 200, order FL FR RL RR: three stripes per tyre (inner / middle / outer, like a
- * thermal camera), outer is at the car's edge; next to it temperature (average of the three zones) and pressure */
+ * thermal camera), outer is at the car's edge; next to it temperature (average of the three zones) and pressure.
+ * Track temperature moved to the info strip, air temperature to the caption row (1.10.0), so the stripes
+ * use the full height. */
+#define TYRE_ZONE_H 70
 static void tyre_create(void) {
 	const int32_t W = UI_COL_W;
 	static const int32_t zx[4] = { 84, W - 84 - 38, 84, W - 84 - 38 };
-	static const int32_t zy[4] = { 36, 36, 102, 102 };
+	static const int32_t zy[4] = { 36, 36, 118, 118 };
 	for (int i = 0; i < 4; i++) {
 		for (int z = 0; z < 3; z++) {
-			s_tyre_zone[i][z] = ui_box(s_tyre_tile, zx[i] + z * 13, zy[i], 12, 54, C_OFF, 3);
+			s_tyre_zone[i][z] = ui_box(s_tyre_tile, zx[i] + z * 13, zy[i], 12, TYRE_ZONE_H, C_OFF, 3);
 		}
 		bool left = (i % 2) == 0;
 		s_tyre_val[i] = ui_label(s_tyre_tile, &font_txt_l, C_TEXT, "-");
-		lv_obj_align(s_tyre_val[i], left ? LV_ALIGN_TOP_LEFT : LV_ALIGN_TOP_RIGHT, left ? 14 : -14, zy[i] - 4);
+		lv_obj_align(s_tyre_val[i], left ? LV_ALIGN_TOP_LEFT : LV_ALIGN_TOP_RIGHT, left ? 14 : -14, zy[i] + 2);
 		s_tyre_press[i] = ui_label(s_tyre_tile, &font_txt_s, C_TEXT_DIM, "-");
-		lv_obj_align(s_tyre_press[i], left ? LV_ALIGN_TOP_LEFT : LV_ALIGN_TOP_RIGHT, left ? 14 : -14, zy[i] + 34);
+		lv_obj_align(s_tyre_press[i], left ? LV_ALIGN_TOP_LEFT : LV_ALIGN_TOP_RIGHT, left ? 14 : -14, zy[i] + 44);
 	}
+}
+
+/* one field of the info strip: caption left, value next to it (caption returned via *cap if wanted) */
+static lv_obj_t *strip_pair(lv_obj_t *tile, int32_t x, const char *caption, lv_obj_t **cap) {
+	lv_obj_t *c = ui_label(tile, &font_txt_s, C_TEXT_DIM, caption);
+	lv_obj_align(c, LV_ALIGN_LEFT_MID, x, 0);
+	lv_obj_t *v = ui_label(tile, &font_txt_l, C_TEXT, "-");
+	lv_obj_align_to(v, c, LV_ALIGN_OUT_RIGHT_MID, 8, 0);
+	if (cap) {
+		*cap = c;
+	}
+	return v;
+}
+
+static void strip_create(void) {
+	const int32_t half = UI_COL_W / 2;
+
+	/* left: position / lap (before 1.10.0 at the bottom of the left column) */
+	s_pos_tile = ui_tile(s_page, UI_M, STRIP_Y, UI_COL_W, STRIP_H);
+	s_pos_val = strip_pair(s_pos_tile, 12, "POS", NULL);
+	ui_box(s_pos_tile, half, 8, 1, STRIP_H - 16, C_LINE, 0);
+	s_lap_val = strip_pair(s_pos_tile, half + 12, "LAP", NULL);
+
+	/* centre: gaps to the cars ahead / behind (0x20E); a red cover "LAP INVALID" while the lap is invalid */
+	s_gap_tile = ui_tile(s_page, UI_MID_X, STRIP_Y, UI_MID_W, STRIP_H);
+	s_ahead_val = strip_pair(s_gap_tile, 10, "AHEAD", NULL);
+	ui_box(s_gap_tile, UI_MID_W / 2, 8, 1, STRIP_H - 16, C_LINE, 0);
+	s_behind_val = strip_pair(s_gap_tile, UI_MID_W / 2 + 10, "BEHIND", NULL);
+	s_invalid = ui_box(s_gap_tile, -1, -1, UI_MID_W, STRIP_H, C_RED, 10);
+	lv_obj_t *il = ui_label(s_invalid, &font_txt_m, C_TEXT, "LAP INVALID");
+	lv_obj_center(il);
+	lv_obj_add_flag(s_invalid, LV_OBJ_FLAG_HIDDEN);
+
+	/* right: session time (or laps) left, track temperature */
+	s_sess_tile = ui_tile(s_page, UI_RIGHT_X, STRIP_Y, UI_COL_W, STRIP_H);
+	s_sess_val = strip_pair(s_sess_tile, 12, "TIME", &s_sess_cap);
+	ui_box(s_sess_tile, half, 8, 1, STRIP_H - 16, C_LINE, 0);
+	s_track_val = strip_pair(s_sess_tile, half + 12, "TRACK", NULL);
 }
 
 lv_obj_t *ui_race_create(lv_obj_t *scr) {
@@ -94,6 +151,11 @@ lv_obj_t *ui_race_create(lv_obj_t *scr) {
 	s_delta_tile = ui_tile(s_page, lx, UI_TOP, lw, 108);
 	tile_caption(s_delta_tile, "DELTA");
 	s_delta_val = ui_label(s_delta_tile, &font_num_l, C_TEXT, "0.000");
+	/* predicted lap (best lap + live delta) left below the caption */
+	s_pred_cap = ui_label(s_delta_tile, &font_txt_s, C_TEXT_DIM, "PREDICTED");
+	lv_obj_set_pos(s_pred_cap, 12, 28);
+	s_pred_val = ui_label(s_delta_tile, &font_txt_m, C_TEXT, "-");
+	lv_obj_set_pos(s_pred_val, 12, 46);
 	lv_obj_align(s_delta_val, LV_ALIGN_TOP_RIGHT, -12, 8);
 	/* delta bar (+-2 s), below it three marks for the sectors */
 	{
@@ -118,25 +180,18 @@ lv_obj_t *ui_race_create(lv_obj_t *scr) {
 	s_best_val = ui_label(s_best_tile, &font_num_m, C_PURPLE, "-:--.---");
 	lv_obj_align(s_best_val, LV_ALIGN_BOTTOM_RIGHT, -12, 0);
 
-	/* Sprit */
-	s_fuel_tile = ui_tile(s_page, lx, 344, lw, 60);
+	/* fuel: takes over the room of the old position / lap tile, laps left as large as the litres */
+	s_fuel_tile = ui_tile(s_page, lx, 344, lw, 124);
 	tile_caption(s_fuel_tile, "FUEL");
-	s_fuel_laps = ui_label(s_fuel_tile, &font_txt_s, C_TEXT_DIM, "- LAPS");
-	lv_obj_align(s_fuel_laps, LV_ALIGN_BOTTOM_LEFT, 12, -6);
-	s_fuel_val = ui_label(s_fuel_tile, &font_txt_l, C_TEXT, "- L");
-	lv_obj_align(s_fuel_val, LV_ALIGN_RIGHT_MID, -12, 0);
+	s_fuel_val = ui_label(s_fuel_tile, &font_num_m, C_TEXT, "- L");
+	lv_obj_align(s_fuel_val, LV_ALIGN_TOP_RIGHT, -12, 6);
+	ui_box(s_fuel_tile, 12, 62, lw - 24, 1, C_LINE, 0);
+	lv_obj_t *fl = ui_label(s_fuel_tile, &font_txt_s, C_TEXT_DIM, "LAPS LEFT");
+	lv_obj_set_pos(fl, 12, 72);
+	s_fuel_laps = ui_label(s_fuel_tile, &font_num_m, C_TEXT, "-");
+	lv_obj_align(s_fuel_laps, LV_ALIGN_BOTTOM_RIGHT, -12, 2);
 
-	/* position / lap */
-	s_pos_tile = ui_tile(s_page, lx, 412, lw, 56);
-	lv_obj_t *pc = ui_label(s_pos_tile, &font_txt_s, C_TEXT_DIM, "POS");
-	lv_obj_align(pc, LV_ALIGN_LEFT_MID, 12, 0);
-	s_pos_val = ui_label(s_pos_tile, &font_txt_l, C_TEXT, "-");
-	lv_obj_align(s_pos_val, LV_ALIGN_LEFT_MID, 50, 0);
-	ui_box(s_pos_tile, lw / 2, 12, 1, 32, C_LINE, 0);
-	lv_obj_t *lc = ui_label(s_pos_tile, &font_txt_s, C_TEXT_DIM, "LAP");
-	lv_obj_align(lc, LV_ALIGN_LEFT_MID, lw / 2 + 12, 0);
-	s_lap_val = ui_label(s_pos_tile, &font_txt_l, C_TEXT, "-");
-	lv_obj_align(s_lap_val, LV_ALIGN_LEFT_MID, lw / 2 + 50, 0);
+	strip_create();
 
 	/* centre: speed + multiswitch */
 	s_speed_val = ui_label(s_page, &font_num_l, C_TEXT, "0");
@@ -163,17 +218,17 @@ lv_obj_t *ui_race_create(lv_obj_t *scr) {
 	lv_obj_add_flag(s_tyre_tile, LV_OBJ_FLAG_CLICKABLE);
 	lv_obj_add_event_cb(s_tyre_tile, tyre_clicked, LV_EVENT_CLICKED, NULL);
 	s_tyre_head = tile_caption(s_tyre_tile, "TYRES");
+	s_air_val = ui_label(s_tyre_tile, &font_txt_s, C_TEXT_DIM, "AIR -");
+	lv_obj_align(s_air_val, LV_ALIGN_TOP_RIGHT, -12, 6);
 	tyre_create();
-	s_ambient = ui_label(s_tyre_tile, &font_txt_s, C_TEXT_DIM, "AIR -   TRACK -");
-	lv_obj_align(s_ambient, LV_ALIGN_BOTTOM_MID, 0, -8);
 
-	ui_common_create(s_page);   /* RPM bar + gear belong to this page */
+	ui_common_create(s_page);   /* gear tile belongs to this page */
 	return s_page;
 }
 
 void ui_race_intro(uint32_t delay_ms) {
-	lv_obj_t *order[] = { s_delta_tile, s_set[0].tile, s_last_tile, s_set[1].tile, s_best_tile, s_set[2].tile,
-	                      s_fuel_tile, s_set[3].tile, s_pos_tile, s_tyre_tile, s_mode_tile };
+	lv_obj_t *order[] = { s_pos_tile, s_gap_tile, s_sess_tile, s_delta_tile, s_set[0].tile, s_last_tile, s_set[1].tile,
+	                      s_best_tile, s_set[2].tile, s_fuel_tile, s_set[3].tile, s_tyre_tile, s_mode_tile };
 	for (unsigned i = 0; i < sizeof(order) / sizeof(order[0]); i++) {
 		ui_intro(order[i], delay_ms + i * 45u);
 	}
@@ -273,6 +328,76 @@ static void sector_update(uint32_t now) {
 	}
 }
 
+/* temperature x10 -> "24.1°" (also -0.5) */
+static void set_temp(lv_obj_t *l, const char *prefix, int16_t t_d) {
+	unsigned a = (unsigned) abs(t_d);
+	ui_set_textf(l, "%s%s%u.%u\xC2\xB0", prefix, t_d < 0 ? "-" : "", a / 10u, a % 10u);
+}
+
+/* gap in 1/100 s -> "0.87", "12.3", "99+"; colour when closer than GAP_CLOSE_CS */
+static void set_gap(lv_obj_t *l, bool ok, uint16_t cs, lv_color_t close) {
+	if (!ok || cs == DASH_GAP_NONE) {
+		ui_set_text(l, "-");
+		ui_set_text_color(l, C_TEXT_DIM);
+		return;
+	}
+	if (cs < 1000u) {
+		ui_set_textf(l, "%u.%02u", (unsigned) (cs / 100u), (unsigned) (cs % 100u));
+	} else if (cs < 10000u) {
+		ui_set_textf(l, "%u.%u", (unsigned) (cs / 100u), (unsigned) (cs % 100u / 10u));
+	} else {
+		ui_set_text(l, "99+");
+	}
+	ui_set_text_color(l, cs < GAP_CLOSE_CS ? close : C_TEXT);
+}
+
+static void strip_update(const dash_data_t *d) {
+	ui_set_textf(s_pos_val, "%u", (unsigned) d->position);
+	ui_set_textf(s_lap_val, "%u", (unsigned) d->lap);
+
+	/* gaps (0x20E); invalid lap (0x20C) covers them */
+	set_gap(s_ahead_val, d->race_info_ok, d->gap_ahead_cs, C_GREEN);
+	set_gap(s_behind_val, d->race_info_ok, d->gap_behind_cs, C_ORANGE);
+	ui_set_hidden(s_invalid, !(d->sector_ok && d->lap_invalid));
+
+	/* session: time left, otherwise laps left (lap races), otherwise "-" */
+	if (d->race_info_ok && d->session_left_s != DASH_GAP_NONE) {
+		unsigned s = d->session_left_s;
+		ui_set_text(s_sess_cap, "TIME");
+		if (s >= 3600u) {
+			ui_set_textf(s_sess_val, "%u:%02uh", s / 3600u, s / 60u % 60u);
+		} else {
+			ui_set_textf(s_sess_val, "%u:%02u", s / 60u, s % 60u);
+		}
+		ui_set_text_color(s_sess_val, s < 300u ? C_ORANGE : C_TEXT);
+	} else if (d->race_info_ok && d->session_laps_left != DASH_LAPS_NONE) {
+		ui_set_text(s_sess_cap, "LAPS");
+		ui_set_textf(s_sess_val, "%u", (unsigned) d->session_laps_left);
+		ui_set_text_color(s_sess_val, d->session_laps_left <= 1u ? C_ORANGE : C_TEXT);
+	} else {
+		ui_set_text(s_sess_cap, "TIME");
+		ui_set_text(s_sess_val, "-");
+		ui_set_text_color(s_sess_val, C_TEXT_DIM);
+	}
+
+	set_temp(s_track_val, "", d->road_temp_d);
+	set_temp(s_air_val, "AIR ", d->air_temp_d);
+}
+
+/* predicted lap = best lap + live delta (the delta refers to the session best lap, CAN_0x207.js) */
+static void pred_update(const dash_data_t *d) {
+	int32_t dm = d->delta_ms;
+	bool ok = d->best_lap_ms != 0 && dm > -PRED_MAX_DELTA && dm < PRED_MAX_DELTA && !d->in_pit;
+	ui_set_hidden(s_pred_cap, !ok);
+	ui_set_hidden(s_pred_val, !ok);
+	if (ok) {
+		char buf[24];
+		ui_fmt_laptime(buf, sizeof(buf), (uint32_t) ((int32_t) d->best_lap_ms + dm));
+		ui_set_text(s_pred_val, buf);
+		ui_set_text_color(s_pred_val, dm < 0 ? C_GREEN : C_TEXT);
+	}
+}
+
 static void update_setting(int idx, uint8_t value, bool active, bool selected, uint32_t now) {
 	setting_tile_t *s = &s_set[idx];
 	ui_set_textf(s->value, "%u", (unsigned) value);
@@ -311,11 +436,13 @@ void ui_race_update(const dash_data_t *d, uint32_t now) {
 	ui_set_text(s_best_val, buf);
 
 	ui_set_textf(s_fuel_val, "%u.%u L", (unsigned) (d->fuel_l_d / 10u), (unsigned) (d->fuel_l_d % 10u));
-	ui_set_textf(s_fuel_laps, "%u.%u LAPS", (unsigned) (d->fuel_laps_d / 10u), (unsigned) (d->fuel_laps_d % 10u));
-	ui_set_text_color(s_fuel_val, (d->fuel_laps_d > 0 && d->fuel_laps_d < 20) ? C_ORANGE : C_TEXT);
+	ui_set_textf(s_fuel_laps, "%u.%u", (unsigned) (d->fuel_laps_d / 10u), (unsigned) (d->fuel_laps_d % 10u));
+	bool fuel_low = d->fuel_laps_d > 0 && d->fuel_laps_d < FUEL_LOW_D;
+	ui_set_text_color(s_fuel_val, fuel_low ? C_ORANGE : C_TEXT);
+	ui_set_text_color(s_fuel_laps, fuel_low ? C_ORANGE : C_TEXT);
 
-	ui_set_textf(s_pos_val, "%u", (unsigned) d->position);
-	ui_set_textf(s_lap_val, "%u", (unsigned) d->lap);
+	strip_update(d);
+	pred_update(d);
 
 	ui_set_textf(s_speed_val, "%u", (unsigned) d->speed);
 	ui_set_text(s_mode_val, ui_mode_name(d->mode, 0));
@@ -328,6 +455,4 @@ void ui_race_update(const dash_data_t *d, uint32_t now) {
 	/* tyres (tap: brake temperature) */
 	tyre_update(d);
 	sector_update(now);
-	ui_set_textf(s_ambient, "AIR %d.%d\xC2\xB0   TRACK %d.%d\xC2\xB0", d->air_temp_d / 10, abs(d->air_temp_d % 10),
-	             d->road_temp_d / 10, abs(d->road_temp_d % 10));
 }

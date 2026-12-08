@@ -26,7 +26,7 @@ extern "C" {
 #define UI_H            480
 #define UI_M            12      /* Rand */
 #define UI_GAP          8
-#define UI_TOP          60      /* below the RPM bar */
+#define UI_TOP          60      /* below the top strip (RACE: info strip, y 12..52) */
 #define UI_COL_W        250     /* left / right column */
 #define UI_MID_X        (UI_M + UI_COL_W + 12)          /* 274 */
 #define UI_MID_W        (UI_W - 2 * UI_MID_X)           /* 252 */
@@ -100,7 +100,7 @@ const char *ui_mode_name(uint8_t mode, int part);   /* part 0 = both, 1 = left, 
 const char *ui_mode_short(uint8_t mode);            /* "TC / ABS", "PAGE", "SETTINGS" ... */
 
 /* ---------------------------------------------------------------- Building blocks */
-/* RPM bar + gear tile of the RACE page (ui_common.c), flag frame for all new pages */
+/* gear tile of the RACE page (ui_common.c), flag frame for all new pages */
 void ui_common_create(lv_obj_t *parent);
 void ui_common_update(const dash_data_t *d, uint32_t now);
 void ui_common_intro(uint32_t delay_ms);

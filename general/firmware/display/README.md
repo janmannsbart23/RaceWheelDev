@@ -46,7 +46,7 @@ Schalter in `platformio.ini` (`build_flags`):
 | Flag | Standard | Bedeutung |
 |---|---|---|
 | `ADW_CAN_TX_GPIO` / `ADW_CAN_RX_GPIO` | 33 / 31 | CAN-Pins (wie im alten Sketch) |
-| `ADW_FW_MAJOR/MINOR/BUGFIX` | 1.5.2 | Version für UDS-DID 0x0002 (mit `ADW_FW_VERSION` fürs Startbild gleich halten) |
+| `ADW_FW_MAJOR/MINOR/BUGFIX` | 1.10.0 | Version für UDS-DID 0x0002 (mit `ADW_FW_VERSION` fürs Startbild gleich halten) |
 | `ADW_BRIGHTNESS` | 100 | Hintergrundbeleuchtung in % |
 
 ## Aufbau
@@ -65,7 +65,7 @@ src/
     ui_boot.c         Startanimation (Logo zoomt/blendet ein, Linie, Schriftzug)
     ui_orig.c         Seiten 0/1: die zwei Original-Dashboards (Daten setzen)
     orig/             SquareLine-Dateien der Originale, unverändert bis auf das Elternobjekt
-    ui_race.c         Seite 2 RACE (+ ui_common.c: Drehzahlbalken, Gang-Kachel, Flaggenrahmen)
+    ui_race.c         Seite 2 RACE (+ ui_common.c: Gang-Kachel, Flaggenrahmen)
     ui_page_a.c       Seite 3 A Rundinstrument
     ui_page_f1.c      Seite 4 F1 2026 (ersetzt B Formel-Lenkrad; Active Aero/Overtake bzw. DRS)
     ui_sectorbar.c    Sektorleiste S1..S3 (Seiten 1 und 4), Logik in sector_delta.c
@@ -114,7 +114,7 @@ Derzeit sendet ihn niemand – die Auswahl erfolgt nur am Lenkrad.
 |---|---|---|
 | 0 | Original MainScreen | SquareLine-Layout unverändert, eigenes Settings-Popup und Pit-Anzeige; Reifen-Kachel antippen = Druck/Temperatur/Verschleiß |
 | 1 | Original SecondScreen | SquareLine-Layout, eigenes Popup, Flaggen-Feld oben; ab 1.4.0 Sektorleiste S1–S3 unter dem Logo (siehe unten) |
-| 2 | RACE | Modern GT3: 20-teiliger Drehzahlbalken, Delta mit ±2-s-Balken und darunter drei Sektor-Strichen (ab 1.4.1), Gang-Kachel mit Gas/Bremse, TC/ABS/MAP/BB-Kacheln (MAP links, BB rechts wie die Encoder; aktuelle Multiswitch-Stellung umrandet), Reifen mit je drei Temperatur-Streifen innen/Mitte/außen, daneben Temperatur und Druck (ab 1.4.1, 0x20B/0x20D; antippen = Bremstemperatur) |
+| 2 | RACE | Modern GT3: oben Info-Leiste (ab 1.10.0, siehe unten; ersetzt den 20-teiligen Drehzahlbalken), Delta mit ±2-s-Balken und vorhergesagter Runde und darunter drei Sektor-Strichen (ab 1.4.1), Gang-Kachel mit Gas/Bremse, TC/ABS/MAP/BB-Kacheln (MAP links, BB rechts wie die Encoder; aktuelle Multiswitch-Stellung umrandet), Reifen mit je drei Temperatur-Streifen innen/Mitte/außen, daneben Temperatur und Druck (ab 1.4.1, 0x20B/0x20D; antippen = Bremstemperatur), Lufttemperatur in der Reifen-Kopfzeile, Sprit-Kachel mit Litern und Runden gleich groß (ab 1.10.0) |
 | 3 | A Rundinstrument | Drehzahlbogen 0..9 mit roter Zone, Gang + Tempo im Bogen, Werte als reiner Text, Akzent Orange |
 | 4 | F1 2026 | ersetzt B Formel-Lenkrad (ab 1.4.0): ERS-Säule mit Deploy-Modus, Gang, Active Aero + Overtake bzw. DRS + BBAL, Sektorleiste (siehe unten) |
 | 5 | F Nachtrennen / Neon | Dunkelblau, Leuchtring um den Gang, Drehzahl als Leuchtsäulen am Rand |
@@ -130,7 +130,7 @@ BOX IN = volle Runden, die der Sprit noch reicht.
 **Auf den Seiten 2–7:** Flaggen als farbiger Bildschirmrand (Blau blinkt, Zielflagge wechselt schwarz/weiß).
 Ändern sich TC, ABS, BB, MAP oder Bitepoint, springt für 1,5 s eine große Karte auf. In der Boxengasse ersetzt
 eine pinke Karte die Mitte: Geschwindigkeit groß, „LIMITER ON“ oder blinkend „LIMITER OFF“. Schaltblitz ab
-97 % Drehzahl in der Art der jeweiligen Seite. Die Original-Seiten 0/1 behalten ihre eigenen Anzeigen.
+97 % Drehzahl in der Art der jeweiligen Seite (RACE ab 1.10.0 gar nicht mehr, das machen die echten LEDs). Die Original-Seiten 0/1 behalten ihre eigenen Anzeigen.
 
 ### F1 2026 (ab 1.4.0, Seite 4)
 
@@ -147,6 +147,26 @@ Links ERS-Säule (Farbe = Deploy-Modus: grau aus, gelb Medium, orange Hotlap, ro
 dieser Runde. Unten die Sektorleiste wie auf Seite 1 plus Delta; ohne Sektordaten LAST/BEST. Kommt kein 0x20A
 (anderes Spiel), sind ERS und DRS grau, alles andere läuft normal. Die ERS-Kapazität steht nicht in der Telemetrie,
 das Skript rechnet mit 4 MJ (`ERS_MAX_J`). Die Namen der SimHub-Rohdaten im Skript sind ungeprüft.
+
+### RACE ohne Schaltlicht, mit Info-Leiste (ab 1.10.0, Seite 2)
+
+Das AdvancedDisplayWheel hat direkt über dem Display echte Shift-LEDs. Die RACE-Seite zeigt deshalb kein eigenes
+Schaltlicht mehr: kein Drehzahlbalken, kein Blinken der Gang-Kachel. Die Drehzahl steht weiter als Zahl in der Gang-Kachel.
+An der Stelle des Balkens steht eine Info-Leiste:
+
+| Feld | Inhalt |
+|---|---|
+| links | POS, LAP (vorher unten links) |
+| Mitte | AHEAD / BEHIND: Abstand zum Auto vor/hinter mir in s (grün bzw. orange unter 1,0 s, ab 100 s „99+“); bei ungültiger Runde (0x20C) rot „LAP INVALID“ |
+| rechts | TIME: Restzeit der Session (ab 1 h als „1:23h“, orange unter 5 min), bei Rennen nach Runden stattdessen LAPS; daneben TRACK (Streckentemperatur) |
+
+Abstände und Restzeit kommen aus **0x20E** (SimHub-Skript `CAN_0x20E.js`, 5 Hz; [0..1] Abstand vorne, [2..3] hinten,
+je 1/100 s, [4..5] Restzeit s, [6] Restrunden; 0xFFFF/0xFF = unbekannt). Ohne 0x20E (Skript nicht eingerichtet) steht dort „-“.
+Für Live-Abstände in SimHub die Gap-Berechnung auf „Microsectors“ stellen. Die Namen der SimHub-Eigenschaften im Skript sind ungeprüft.
+
+In der Delta-Kachel steht links die **vorhergesagte Runde** = beste Runde (0x208) + Live-Delta (0x207), grün wenn
+schneller als die Bestzeit. Sie fehlt ohne Bestzeit, in der Boxengasse und ab ±10 s Delta.
+Die Sprit-Kachel zeigt Liter und Restrunden gleich groß (orange unter 2 Runden), die Reifen-Streifen sind höher.
 
 ### Sektor-Delta (ab 1.4.0, Seiten 1 und 4)
 

@@ -35,6 +35,8 @@ static bool s_anyLimiter, s_limiterSteadySeen, s_limiterSteady;
 static uint32_t s_lastF1Ms;
 static bool s_anyF1;
 static bool s_anySector;
+static uint32_t s_lastRaceInfoMs;
+static bool s_anyRaceInfo;
 static bool s_anyFrame;
 static bool s_anyStatus;
 static uint32_t s_frames;
@@ -264,6 +266,15 @@ void Telemetry_OnFrame(uint32_t id, const uint8_t *d, uint8_t dlc, uint32_t nowM
 		s_data.sector_count = b[1];
 		s_data.lap_invalid = (b[2] & RW_SECTOR_FLAG_LAP_INVALID) != 0;
 		break;
+	case RW_CAN_RACE_INFO:          /* 0x20E from SimHub: gaps ahead / behind, session time and laps left */
+		static_assert(RW_RACE_INFO_NONE == DASH_GAP_NONE && RW_RACE_LAPS_NONE == DASH_LAPS_NONE, "0x20E");
+		s_lastRaceInfoMs = nowMs;
+		s_anyRaceInfo = true;
+		s_data.gap_ahead_cs = RwGetU16(&b[0]);
+		s_data.gap_behind_cs = RwGetU16(&b[2]);
+		s_data.session_left_s = RwGetU16(&b[4]);
+		s_data.session_laps_left = b[6];
+		break;
 	case RW_CAN_BUTTONS:            /* 0x19D from the STM32: button state for the button test */
 		s_lastButtonsMs = nowMs;
 		s_anyButtons = true;
@@ -310,6 +321,7 @@ void Telemetry_Snapshot(dash_data_t *out, uint32_t nowMs) {
 	bool statusOk = s_anyStatus && (nowMs - s_lastStatusMs) < TELEMETRY_STATUS_TIMEOUT_MS;
 	bool sectorOk = s_anySector && (nowMs - s_lastSectorMs) < TELEMETRY_SECTOR_TIMEOUT_MS;
 	bool f1Ok = s_anyF1 && (nowMs - s_lastF1Ms) < TELEMETRY_F1_TIMEOUT_MS;
+	bool raceInfoOk = s_anyRaceInfo && (nowMs - s_lastRaceInfoMs) < TELEMETRY_RACE_INFO_TIMEOUT_MS;
 	out->clutch_present = s_anyClutchIn && (nowMs - s_lastClutchInMs) < TELEMETRY_CLUTCH_TIMEOUT_MS;
 	out->clutch_live_ok = s_anyClutchLive && (nowMs - s_lastClutchLiveMs) < TELEMETRY_CLUTCH_LIVE_TIMEOUT_MS;
 	out->buttons_ok = s_anyButtons && (nowMs - s_lastButtonsMs) < TELEMETRY_INFO_TIMEOUT_MS;
@@ -338,6 +350,7 @@ void Telemetry_Snapshot(dash_data_t *out, uint32_t nowMs) {
 
 	out->sector_ok = sectorOk;
 	out->f1_ok = f1Ok;
+	out->race_info_ok = raceInfoOk;
 
 	out->can_ok = canOk;
 	if (!statusOk) {

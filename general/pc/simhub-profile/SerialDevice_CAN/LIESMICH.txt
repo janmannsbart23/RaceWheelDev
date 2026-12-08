@@ -12,5 +12,6 @@ CAN_0x208.js   letzte / schnellste Runde                     2 Hz
 CAN_0x20A.js   F1 25: ERS, DRS, Active Aero, Overtake (Display)   10 Hz
 CAN_0x20B.js   Reifentemperatur innen/Mitte/aussen (0x20B+0x20D)   2 Hz
 CAN_0x20C.js   aktueller Sektor fuer die Sektor-Deltas (Display)  10 Hz
+CAN_0x20E.js   Abstand vorne/hinten, Restzeit/-runden (Display ab 1.10.0)  5 Hz
 
 Die alte Datei ..\SerialDevice_CAN.txt (alle 8 Zeilen in einer Nachricht) wird nicht mehr gebraucht.

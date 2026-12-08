@@ -95,5 +95,13 @@ int main(){
  uint8_t e7[7]={127,127,127,127,127,0,127}; Telemetry_OnFrame(0x200,e7,7,406000); Telemetry_Snapshot(&d,406010);
  if(d.enc_push_bits!=0){puts("FAIL 0x200 with 7 bytes");fails++;}
  puts(fails!=tf?"Info/test: FAIL":"ok   button test 0x200/0x19D, info 0x232 + STM32 heartbeat, pedal counter 0x205");
+ /* race info 0x20E: gaps 1/100 s, session time, laps (big endian), timeout */
+ int rf=fails;
+ Telemetry_Snapshot(&d,500000); if(d.race_info_ok){puts("FAIL 0x20E ok without frame");fails++;}
+ uint8_t ri[8]={0x00,0x57,0xFF,0xFF,0x05,0x91,0xFF,0}; Telemetry_OnFrame(0x20E,ri,8,500000);
+ Telemetry_Snapshot(&d,500100);
+ if(!d.race_info_ok||d.gap_ahead_cs!=87||d.gap_behind_cs!=DASH_GAP_NONE||d.session_left_s!=1425||d.session_laps_left!=DASH_LAPS_NONE){puts("FAIL 0x20E values");fails++;}
+ Telemetry_Snapshot(&d,500000+TELEMETRY_RACE_INFO_TIMEOUT_MS); if(d.race_info_ok){puts("FAIL 0x20E timeout");fails++;}
+ puts(fails!=rf?"Race info: FAIL":"ok   race info 0x20E (gaps, session time, laps, timeout)");
  return fails;
 }

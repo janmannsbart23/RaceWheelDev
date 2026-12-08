@@ -141,6 +141,14 @@
                                               [1] number of sectors [2] flags (RW_SECTOR_FLAG_*); the wheel ESP
                                               forwards it unchanged to the wheel CAN (like 0x211) */
 #define RW_SECTOR_FLAG_LAP_INVALID 0x01u
+#define RW_CAN_RACE_INFO           0x20Eu  /* PC (SimHub) -> display (ADW_Display 1.10.0+, RACE info strip):
+                                              [0..1] gap to the car ahead, [2..3] to the car behind, each in
+                                              1/100 s (u16, RW_RACE_INFO_NONE = no car / unknown)
+                                              [4..5] session time left in s (u16, RW_RACE_INFO_NONE = unknown or
+                                              no time limit) [6] laps left (RW_RACE_LAPS_NONE = unknown) [7] 0;
+                                              the wheel ESP forwards it unchanged to the wheel CAN (like 0x20C) */
+#define RW_RACE_INFO_NONE          0xFFFFu
+#define RW_RACE_LAPS_NONE          0xFFu
 
 #define RW_CAN_STATUS_FLAG_TELEMETRY  0x01u
 #define RW_CAN_STATUS_FLAG_LINK       0x02u

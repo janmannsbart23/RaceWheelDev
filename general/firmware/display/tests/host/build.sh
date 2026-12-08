@@ -9,7 +9,7 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p build
-g++ -std=gnu++17 -Wall -Istub -I../../src -I../../../Common test_pages.cpp ../../src/Telemetry.cpp -o build/test_pages
+g++ -std=gnu++17 -Wall -Istub -I../../src -I../../../../common/include test_pages.cpp ../../src/Telemetry.cpp -o build/test_pages
 gcc -std=c11 -Wall -c ../../src/ui/sector_delta.c -o build/sector_delta.o
 g++ -std=gnu++17 -Wall -I../../src test_sectors.cpp build/sector_delta.o -o build/test_sectors
 gcc -std=c11 -Wall -c ../../src/ui/clutch_setup.c -o build/clutch_setup.o
