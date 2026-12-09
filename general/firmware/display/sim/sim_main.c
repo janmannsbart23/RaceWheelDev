@@ -277,6 +277,18 @@ int main(void) {
 			run(50);
 		}
 		save_bmp("d0_pedal_trace");
+
+		/* RACE: gear tile and tyre tile showing the pedals (the same 10 s, of which the last 5 s) */
+		s_d.page = DASH_PAGE_RACE;
+		dash_settings_t vs = *ui_settings();
+		vs.race_gear_view = DASH_GEAR_VIEW_PEDALS;
+		ui_settings_update(&vs); run(300); save_bmp("d3_race_gear_pedals");
+		vs.race_gear_view = DASH_GEAR_VIEW_GEAR; vs.race_tyre_view = DASH_TYRE_VIEW_PEDALS;
+		ui_settings_update(&vs); run(300); save_bmp("d4_race_tyre_pedals");
+		vs.race_tyre_view = DASH_TYRE_VIEW_BRAKES;
+		ui_settings_update(&vs); run(300); save_bmp("d5_race_tyre_brakes");
+		vs.race_tyre_view = DASH_TYRE_VIEW_TYRES;
+		ui_settings_update(&vs); run(300);
 	}
 
 	puts("Settings tabs INFO and TEST:");

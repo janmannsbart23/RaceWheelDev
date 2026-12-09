@@ -92,3 +92,15 @@ UDS_EXPOSE_GETSET(0x2028, "banner_s", []() { return (uint8_t) Cur().banner_s; },
 
 UDS_EXPOSE_GETSET(0x2029, "brightness", []() { return (uint8_t) Cur().brightness; },
 		[](uint8_t v) { return v >= 10 && v <= 100 && Modify([v](dash_settings_t &s) { s.brightness = v; return true; }); });
+
+/* RACE page views (since 1.11.0), also switched by tapping the tile: 0 gear, 1 pedals */
+UDS_EXPOSE_GETSET(0x202A, "race_gear_view", []() { return (uint8_t) Cur().race_gear_view; },
+		[](uint8_t v) {
+			return v < DASH_GEAR_VIEW_COUNT && Modify([v](dash_settings_t &s) { s.race_gear_view = v; return true; });
+		});
+
+/* 0 tyres, 1 brake temperature, 2 pedals */
+UDS_EXPOSE_GETSET(0x202B, "race_tyre_view", []() { return (uint8_t) Cur().race_tyre_view; },
+		[](uint8_t v) {
+			return v < DASH_TYRE_VIEW_COUNT && Modify([v](dash_settings_t &s) { s.race_tyre_view = v; return true; });
+		});

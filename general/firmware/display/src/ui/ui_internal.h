@@ -152,6 +152,22 @@ void ui_page_clutch_track(const dash_data_t *d, uint32_t now, bool active);   /*
 lv_obj_t *ui_page_trace_create(lv_obj_t *scr);      /* page 8 pedal trace (ui_page_trace.c) */
 void ui_page_trace_update(const dash_data_t *d, uint32_t now);
 const pt_t *ui_trace(void);                         /* pedal history, always tracked (ui.c) */
+/* small 5 s pedal trace for tiles of the RACE page (ui_minitrace.c): chart w x h at x/y, below it
+   "-5 S ... NOW" and the legend THR / BRK / PEAK (together h + 42 high) */
+#define UI_MT_SAMPLES 100u   /* 5 s at the 50 ms cycle of 0x205 */
+typedef struct {
+	lv_obj_t *box, *chart, *dot, *val_thr, *val_brk, *val_peak;
+	lv_chart_series_t *thr, *brk;
+	int32_t w, h;
+	uint32_t drawn, last_ms;
+	bool valid;
+} ui_minitrace_t;
+void ui_minitrace_create(ui_minitrace_t *m, lv_obj_t *parent, int32_t x, int32_t y, int32_t w, int32_t h);
+void ui_minitrace_update(ui_minitrace_t *m, const pt_t *t, const dash_data_t *d, uint32_t now);   /* while shown */
+void ui_minitrace_hidden(ui_minitrace_t *m);
+/* page dots: which view of a tile is shown (container n x 8 px, place it with lv_obj_set_pos) */
+lv_obj_t *ui_dots_create(lv_obj_t *parent, int n);
+void ui_dots_set(lv_obj_t *dots, int active);
 lv_obj_t *ui_page_settings_create(lv_obj_t *scr);   /* settings with the tabs INFO and TEST (ui_page_settings.c) */
 void ui_page_settings_update(const dash_data_t *d, uint32_t now);
 void ui_page_settings_track(const dash_data_t *d, uint32_t now, bool active);   /* every cycle */

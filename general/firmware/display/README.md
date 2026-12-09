@@ -46,7 +46,7 @@ Schalter in `platformio.ini` (`build_flags`):
 | Flag | Standard | Bedeutung |
 |---|---|---|
 | `ADW_CAN_TX_GPIO` / `ADW_CAN_RX_GPIO` | 33 / 31 | CAN-Pins (wie im alten Sketch) |
-| `ADW_FW_MAJOR/MINOR/BUGFIX` | 1.10.0 | Version für UDS-DID 0x0002 (mit `ADW_FW_VERSION` fürs Startbild gleich halten) |
+| `ADW_FW_MAJOR/MINOR/BUGFIX` | 1.11.0 | Version für UDS-DID 0x0002 (mit `ADW_FW_VERSION` fürs Startbild gleich halten) |
 | `ADW_BRIGHTNESS` | 100 | Hintergrundbeleuchtung in % |
 
 ## Aufbau
@@ -73,6 +73,7 @@ src/
     ui_page_h.c       Seite 6 H Langstrecke / Strategie (rechnet Rundenliste, Verbrauch, Stint mit)
     ui_page_l.c       Seite 7 L Delta-Ampel
     ui_page_trace.c   Seite 8 Pedal-Spur (ab 1.8.0), Logik in pedal_trace.c
+    ui_minitrace.c    kleiner 5-s-Pedal-Verlauf für Gang- und Reifen-Kachel der RACE-Seite, Seitenpunkte (ab 1.11.0)
     ui_page_settings.c Multiswitch-Stellung 7 mit den Reitern SETTINGS, INFO (ui_page_info.c), TEST (ui_page_test.c)
     ui_overlays.c     Popup bei Änderung, Boxengasse, "Waiting for data"
     ui_widgets.c      Helfer (Kacheln, Text nur bei Änderung setzen, Blenden, Balken)
@@ -114,7 +115,7 @@ Derzeit sendet ihn niemand – die Auswahl erfolgt nur am Lenkrad.
 |---|---|---|
 | 0 | Original MainScreen | SquareLine-Layout unverändert, eigenes Settings-Popup und Pit-Anzeige; Reifen-Kachel antippen = Druck/Temperatur/Verschleiß |
 | 1 | Original SecondScreen | SquareLine-Layout, eigenes Popup, Flaggen-Feld oben; ab 1.4.0 Sektorleiste S1–S3 unter dem Logo (siehe unten) |
-| 2 | RACE | Modern GT3: oben Info-Leiste (ab 1.10.0, siehe unten; ersetzt den 20-teiligen Drehzahlbalken), Delta mit ±2-s-Balken und vorhergesagter Runde und darunter drei Sektor-Strichen (ab 1.4.1), Gang-Kachel mit Gas/Bremse, TC/ABS/MAP/BB-Kacheln (MAP links, BB rechts wie die Encoder; aktuelle Multiswitch-Stellung umrandet), Reifen mit je drei Temperatur-Streifen innen/Mitte/außen, daneben Temperatur und Druck (ab 1.4.1, 0x20B/0x20D; antippen = Bremstemperatur), Lufttemperatur in der Reifen-Kopfzeile, Sprit-Kachel mit Litern und Runden gleich groß (ab 1.10.0) |
+| 2 | RACE | Modern GT3: oben Info-Leiste (ab 1.10.0, siehe unten; ersetzt den 20-teiligen Drehzahlbalken), Delta mit ±2-s-Balken und vorhergesagter Runde und darunter drei Sektor-Strichen (ab 1.4.1), Gang-Kachel mit Gas/Bremse (antippen = Pedal-Verlauf, ab 1.11.0), TC/ABS/MAP/BB-Kacheln (MAP links, BB rechts wie die Encoder; aktuelle Multiswitch-Stellung umrandet), Reifen mit je drei Temperatur-Streifen innen/Mitte/außen, daneben Temperatur und Druck (ab 1.4.1, 0x20B/0x20D; antippen = Bremstemperatur, nochmal = Pedal-Verlauf ab 1.11.0), Lufttemperatur in der Reifen-Kopfzeile, Sprit-Kachel mit Litern und Runden gleich groß (ab 1.10.0) |
 | 3 | A Rundinstrument | Drehzahlbogen 0..9 mit roter Zone, Gang + Tempo im Bogen, Werte als reiner Text, Akzent Orange |
 | 4 | F1 2026 | ersetzt B Formel-Lenkrad (ab 1.4.0): ERS-Säule mit Deploy-Modus, Gang, Active Aero + Overtake bzw. DRS + BBAL, Sektorleiste (siehe unten) |
 | 5 | F Nachtrennen / Neon | Dunkelblau, Leuchtring um den Gang, Drehzahl als Leuchtsäulen am Rand |
@@ -167,6 +168,19 @@ Für Live-Abstände in SimHub die Gap-Berechnung auf „Microsectors“ stellen.
 In der Delta-Kachel steht links die **vorhergesagte Runde** = beste Runde (0x208) + Live-Delta (0x207), grün wenn
 schneller als die Bestzeit. Sie fehlt ohne Bestzeit, in der Boxengasse und ab ±10 s Delta.
 Die Sprit-Kachel zeigt Liter und Restrunden gleich groß (orange unter 2 Runden), die Reifen-Streifen sind höher.
+
+**Pedal-Verlauf der letzten 5 s** (ab 1.11.0) an zwei Stellen, man wählt per Antippen, wo man ihn haben will:
+
+| Kachel | Antippen schaltet | Punkte |
+|---|---|---|
+| Gang | großer Gang ↔ Verlauf (Gang dann klein oben rechts, Drehzahl oben links) | 2, unten rechts |
+| Reifen | Reifen → Bremstemperatur → Verlauf (Lufttemperatur dann ausgeblendet) | 3, in der Kopfzeile |
+
+Der Verlauf zeigt Gas grün und Bremse rot, rechts ist jetzt, ein weißer Punkt markiert die Bremsspitze. Darunter stehen
+die aktuellen Werte THR/BRK und PEAK. Die Daten sind dieselben wie auf Seite 8 (`pedal_trace.c`, 0x205 mit 20 Hz,
+läuft immer mit), davon die neuesten 100 Werte. Die gewählten Ansichten sind Einstellungen (`race_gear_view`,
+`race_tyre_view` in `dash_settings_t`, früher `reserved`) und bleiben nach einem Neustart erhalten; per UDS:
+DID `0x202A` race_gear_view (0 Gang, 1 Pedale), `0x202B` race_tyre_view (0 Reifen, 1 Bremse, 2 Pedale).
 
 ### Sektor-Delta (ab 1.4.0, Seiten 1 und 4)
 

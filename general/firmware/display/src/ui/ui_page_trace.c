@@ -165,16 +165,8 @@ static void draw_trace(const pt_t *t, uint32_t now) {
 
 static void draw_peak(const pt_t *t) {
 	uint8_t peak = 0;
-	uint32_t sample = 0;
-	if (t->in_zone) {
-		peak = t->zone_peak;
-		sample = t->zone_peak_sample;
-	} else if (t->have_zone) {
-		peak = t->zone.peak;
-		sample = t->zone.peak_sample;
-	}
-	uint32_t age = t->total - 1u - sample;
-	bool show = peak > 0 && t->total > 0 && age < pt_count(t);
+	uint32_t age = 0;
+	bool show = pt_peak(t, &peak, &age);
 	ui_set_hidden(s_peak_dot, !show);
 	ui_set_hidden(s_peak_lbl, !show);
 	if (!show) {

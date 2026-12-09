@@ -72,6 +72,9 @@ uint8_t pt_throttle(const pt_t *t, uint16_t i);
 uint8_t pt_brake(const pt_t *t, uint16_t i);
 /* zone in progress: peak so far (0 = none) */
 uint8_t pt_live_peak(const pt_t *t);
+/* brake peak to mark in the trace: the zone in progress, otherwise the last completed one.
+   *age = samples since the peak (0 = newest). false = none, or older than the stored samples */
+bool pt_peak(const pt_t *t, uint8_t *peak, uint32_t *age);
 
 #ifdef __cplusplus
 }

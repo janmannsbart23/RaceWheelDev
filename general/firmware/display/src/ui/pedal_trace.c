@@ -111,3 +111,25 @@ uint8_t pt_brake(const pt_t *t, uint16_t i) {
 uint8_t pt_live_peak(const pt_t *t) {
 	return t->in_zone ? t->zone_peak : 0;
 }
+
+bool pt_peak(const pt_t *t, uint8_t *peak, uint32_t *age) {
+	uint8_t p = 0;
+	uint32_t sample = 0;
+	if (t->in_zone) {
+		p = t->zone_peak;
+		sample = t->zone_peak_sample;
+	} else if (t->have_zone) {
+		p = t->zone.peak;
+		sample = t->zone.peak_sample;
+	}
+	if (p == 0 || t->total == 0) {
+		return false;
+	}
+	uint32_t a = t->total - 1u - sample;
+	if (a >= pt_count(t)) {
+		return false;
+	}
+	*peak = p;
+	*age = a;
+	return true;
+}

@@ -52,6 +52,8 @@ static void clamp(dash_settings_t *s) {
 	if (s->brake_hot_10 && (s->brake_hot_10 < 30 || s->brake_hot_10 > 120)) s->brake_hot_10 = 80;
 	if (s->banner_s < 2 || s->banner_s > 6) s->banner_s = 3;
 	if (s->brightness < 10 || s->brightness > 100) s->brightness = 100;
+	if (s->race_gear_view >= DASH_GEAR_VIEW_COUNT) s->race_gear_view = DASH_GEAR_VIEW_GEAR;
+	if (s->race_tyre_view >= DASH_TYRE_VIEW_COUNT) s->race_tyre_view = DASH_TYRE_VIEW_TYRES;
 }
 
 const dash_settings_t *ui_settings(void) {

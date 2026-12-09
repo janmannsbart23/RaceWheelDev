@@ -13,7 +13,8 @@
  *           lap is invalid), session time or laps left + track temperature
  *   left:   delta + predicted lap, last / best lap, fuel
  *   centre: gear (ui_common.c), speed, multiswitch
- *   right:  TC / ABS / MAP / BB, tyres (temperature + pressure; tap: brake temperature), air temperature
+ *   right:  TC / ABS / MAP / BB, tyres (temperature + pressure; tap: brake temperature -> pedals of the last 5 s,
+ *           dots show the view, since 1.11.0), air temperature
  *
  * Gaps and session time come from 0x20E (SimHub CAN_0x20E.js), the predicted lap is best lap + live delta.
  *
@@ -56,7 +57,9 @@ typedef struct {
 static setting_tile_t s_set[4];   /* TC, ABS, BB, MAP */
 
 static lv_obj_t *s_tyre_tile, *s_tyre_head, *s_tyre_val[4], *s_tyre_press[4], *s_tyre_zone[4][3], *s_air_val;
-static uint8_t s_tyre_mode;       /* 0 tyres, 1 brake temperature */
+static lv_obj_t *s_tyre_view, *s_tyre_ped, *s_tyre_dots;
+static ui_minitrace_t s_tyre_trace;
+static uint8_t s_tyre_shown = 0xFF;   /* view currently shown (DASH_TYRE_VIEW_*) */
 
 /* ---------------------------------------------------------------- Layout */
 static lv_obj_t *tile_caption(lv_obj_t *tile, const char *text) {
@@ -76,9 +79,12 @@ static void make_setting(int idx, int32_t x, int32_t y, const char *name, lv_col
 	lv_obj_align(s->value, LV_ALIGN_BOTTOM_RIGHT, -10, 6);
 }
 
+/* tap: tyres -> brake temperature -> pedals; a setting, so it stays after a restart */
 static void tyre_clicked(lv_event_t *e) {
 	(void) e;
-	s_tyre_mode ^= 1u;
+	dash_settings_t s = *ui_settings();
+	s.race_tyre_view = (uint8_t) ((s.race_tyre_view + 1u) % DASH_TYRE_VIEW_COUNT);
+	ui_settings_update(&s);
 }
 
 /* Tyre tile 250 x 200, order FL FR RL RR: three stripes per tyre (inner / middle / outer, like a
@@ -90,16 +96,26 @@ static void tyre_create(void) {
 	const int32_t W = UI_COL_W;
 	static const int32_t zx[4] = { 84, W - 84 - 38, 84, W - 84 - 38 };
 	static const int32_t zy[4] = { 36, 36, 118, 118 };
+	/* tyres / brakes: one container, so the pedal view can replace it */
+	s_tyre_view = ui_box(s_tyre_tile, 0, 0, W - 2, 198, C_BG, 0);
+	lv_obj_set_style_bg_opa(s_tyre_view, LV_OPA_TRANSP, 0);
 	for (int i = 0; i < 4; i++) {
 		for (int z = 0; z < 3; z++) {
-			s_tyre_zone[i][z] = ui_box(s_tyre_tile, zx[i] + z * 13, zy[i], 12, TYRE_ZONE_H, C_OFF, 3);
+			s_tyre_zone[i][z] = ui_box(s_tyre_view, zx[i] + z * 13, zy[i], 12, TYRE_ZONE_H, C_OFF, 3);
 		}
 		bool left = (i % 2) == 0;
-		s_tyre_val[i] = ui_label(s_tyre_tile, &font_txt_l, C_TEXT, "-");
+		s_tyre_val[i] = ui_label(s_tyre_view, &font_txt_l, C_TEXT, "-");
 		lv_obj_align(s_tyre_val[i], left ? LV_ALIGN_TOP_LEFT : LV_ALIGN_TOP_RIGHT, left ? 14 : -14, zy[i] + 2);
-		s_tyre_press[i] = ui_label(s_tyre_tile, &font_txt_s, C_TEXT_DIM, "-");
+		s_tyre_press[i] = ui_label(s_tyre_view, &font_txt_s, C_TEXT_DIM, "-");
 		lv_obj_align(s_tyre_press[i], left ? LV_ALIGN_TOP_LEFT : LV_ALIGN_TOP_RIGHT, left ? 14 : -14, zy[i] + 44);
 	}
+	/* pedals of the last 5 s */
+	s_tyre_ped = ui_box(s_tyre_tile, 0, 0, W - 2, 198, C_BG, 0);
+	lv_obj_set_style_bg_opa(s_tyre_ped, LV_OPA_TRANSP, 0);
+	ui_minitrace_create(&s_tyre_trace, s_tyre_ped, 10, 32, W - 22, 116);
+	/* dots in the caption row, left of the air temperature */
+	s_tyre_dots = ui_dots_create(s_tyre_tile, DASH_TYRE_VIEW_COUNT);
+	lv_obj_set_pos(s_tyre_dots, 136, 12);
 }
 
 /* one field of the info strip: caption left, value next to it (caption returned via *cap if wanted) */
@@ -267,8 +283,22 @@ static lv_color_t tyre_temp_color(uint8_t t) {
 	return C_RED;
 }
 
-static void tyre_update(const dash_data_t *d) {
-	ui_set_text(s_tyre_head, s_tyre_mode == 0 ? "TYRES  \xC2\xB0" "C / BAR" : "BRAKES  \xC2\xB0" "C");
+static void tyre_update(const dash_data_t *d, uint32_t now) {
+	uint8_t view = ui_settings()->race_tyre_view;
+	if (view != s_tyre_shown) {
+		s_tyre_shown = view;
+		ui_set_hidden(s_tyre_view, view == DASH_TYRE_VIEW_PEDALS);
+		ui_set_hidden(s_tyre_ped, view != DASH_TYRE_VIEW_PEDALS);
+		ui_set_hidden(s_air_val, view == DASH_TYRE_VIEW_PEDALS);
+		ui_dots_set(s_tyre_dots, view);
+		ui_minitrace_hidden(&s_tyre_trace);
+		ui_set_text(s_tyre_head, view == DASH_TYRE_VIEW_TYRES ? "TYRES  \xC2\xB0" "C / BAR"
+		                       : view == DASH_TYRE_VIEW_BRAKES ? "BRAKES  \xC2\xB0" "C" : "PEDALS  5 S");
+	}
+	if (view == DASH_TYRE_VIEW_PEDALS) {
+		ui_minitrace_update(&s_tyre_trace, ui_trace(), d, now);
+		return;
+	}
 	for (int i = 0; i < 4; i++) {
 		/* displayed temperature = average of the known zones */
 		unsigned sum = 0, n = 0;
@@ -281,7 +311,7 @@ static void tyre_update(const dash_data_t *d) {
 		uint8_t t = n ? (uint8_t) ((sum + n / 2) / n) : 0;
 		lv_color_t c = tyre_temp_color(t);
 		uint16_t p = d->tyre_press_c[i];
-		if (s_tyre_mode == 1) {
+		if (view == DASH_TYRE_VIEW_BRAKES) {
 			ui_set_textf(s_tyre_val[i], "%u", (unsigned) d->brake_temp[i]);
 			c = brake_temp_color(d->brake_temp[i]);
 		} else if (t) {
@@ -453,6 +483,6 @@ void ui_race_update(const dash_data_t *d, uint32_t now) {
 	update_setting(3, d->map, false, d->mode == 1, now);
 
 	/* tyres (tap: brake temperature) */
-	tyre_update(d);
+	tyre_update(d, now);
 	sector_update(now);
 }

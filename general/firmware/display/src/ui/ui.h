@@ -238,8 +238,18 @@ typedef struct {
 	uint8_t link;          /* bool: radio / SimHub lost */
 	uint8_t banner_s;      /* banner time in s */
 	uint8_t brightness;    /* display backlight % */
-	uint8_t reserved[5];
+	uint8_t race_gear_view; /* RACE gear tile, DASH_GEAR_VIEW_* (tap on the tile) */
+	uint8_t race_tyre_view; /* RACE tyre tile, DASH_TYRE_VIEW_* (tap on the tile) */
+	uint8_t reserved[3];
 } dash_settings_t;
+/* views of the RACE tiles (since 1.11.0; 0 = as before, so stored settings of older versions fit) */
+#define DASH_GEAR_VIEW_GEAR    0u
+#define DASH_GEAR_VIEW_PEDALS  1u   /* throttle / brake of the last 5 s */
+#define DASH_GEAR_VIEW_COUNT   2u
+#define DASH_TYRE_VIEW_TYRES   0u
+#define DASH_TYRE_VIEW_BRAKES  1u
+#define DASH_TYRE_VIEW_PEDALS  2u
+#define DASH_TYRE_VIEW_COUNT   3u
 #define DASH_SETTINGS_VERSION 1u
 
 void ui_settings_defaults(dash_settings_t *s);

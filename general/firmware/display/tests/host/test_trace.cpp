@@ -39,6 +39,7 @@ int main() {
 	CHECK(pt_count(&T) == 10);
 	CHECK(pt_throttle(&T, 0) == 100 && pt_brake(&T, 9) == 0);
 	CHECK(!T.have_zone && pt_live_peak(&T) == 0);
+	{ uint8_t pk; uint32_t age; CHECK(!pt_peak(&T, &pk, &age)); }   // no zone yet
 
 	// brake zone: 0.1 s overlap, up to 90 % in 0.15 s, released over 0.5 s
 	frame(40, 30);                   // start (overlap)
@@ -46,6 +47,7 @@ int main() {
 	frame(0, 80);
 	frame(0, 90);                    // peak, 150 ms after the start
 	CHECK(pt_live_peak(&T) == 90);
+	{ uint8_t pk = 0; uint32_t age = 9; CHECK(pt_peak(&T, &pk, &age) && pk == 90 && age == 0); }   // zone in progress
 	for (int b = 75; b >= 15; b -= 15) frame(0, b);   // 75 60 45 30 15
 	frame(20, 1);                    // end: 300 ms after the peak
 	CHECK(T.have_zone);
@@ -54,6 +56,10 @@ int main() {
 	CHECK(T.zone.release_ms == 300);
 	CHECK(T.zone.overlap_ms == 0);   // the first sample only starts the zone, no time yet
 	CHECK(T.total - 1 - T.zone.peak_sample == 6);   // peak was 6 samples ago
+	{   // pt_peak: last completed zone, age in samples (used by page 8 and the RACE tiles)
+		uint8_t pk = 0; uint32_t age = 0;
+		CHECK(pt_peak(&T, &pk, &age) && pk == 90 && age == 6);
+	}
 
 	// short tap (< 150 ms) is ignored, the last zone stays
 	frame(0, 50);

@@ -11,12 +11,21 @@
  *
  * The RACE page has no shift light of its own (since 1.10.0): no RPM bar and no flashing gear tile, the
  * AdvancedDisplayWheel shows it with the real LEDs directly above the display. RPM stays as a number.
+ *
+ * Tap on the gear tile: gear <-> throttle/brake of the last 5 s (since 1.11.0). The view is a setting
+ * (race_gear_view) and so stays after a restart; the dots at the bottom right show which view is on.
  */
 #include "ui_internal.h"
 
 #define GEAR_H          276     /* ends at y 336 like the best lap tile, room for the speed */
+#define DOTS_X          (UI_MID_W - 12 - 22 - 4)
+#define DOTS_Y          (GEAR_H - 24)
 
 static lv_obj_t *s_gear_tile;
+static lv_obj_t *s_view_gear, *s_view_ped, *s_dots;
+static lv_obj_t *s_ped_gear, *s_ped_rpm;
+static ui_minitrace_t s_trace;
+static uint8_t s_shown_view = 0xFF;
 static lv_obj_t *s_gear;
 static lv_obj_t *s_rpm;
 static lv_obj_t *s_flag_text;
@@ -40,24 +49,54 @@ static lv_obj_t *vbar(lv_obj_t *parent, int32_t x, lv_color_t c) {
 	return b;
 }
 
+static void gear_clicked(lv_event_t *e) {
+	(void) e;
+	dash_settings_t s = *ui_settings();
+	s.race_gear_view = (uint8_t) ((s.race_gear_view + 1u) % DASH_GEAR_VIEW_COUNT);
+	ui_settings_update(&s);   /* stored by the firmware like a change on the settings page */
+}
+
+/* transparent container over the whole tile, one per view */
+static lv_obj_t *view_box(lv_obj_t *tile) {
+	lv_obj_t *v = ui_box(tile, 0, 0, UI_MID_W - 4, GEAR_H - 4, C_BG, 0);
+	lv_obj_set_style_bg_opa(v, LV_OPA_TRANSP, 0);
+	return v;
+}
+
 void ui_common_create(lv_obj_t *scr) {
 	/* Gang */
 	s_gear_tile = ui_tile(scr, UI_MID_X, UI_TOP, UI_MID_W, GEAR_H);
 	lv_obj_set_style_border_width(s_gear_tile, 2, 0);
 	lv_obj_set_style_radius(s_gear_tile, 14, 0);
+	lv_obj_add_flag(s_gear_tile, LV_OBJ_FLAG_CLICKABLE);
+	lv_obj_add_event_cb(s_gear_tile, gear_clicked, LV_EVENT_CLICKED, NULL);
 
-	s_gear = ui_label(s_gear_tile, &font_gear, C_TEXT, "N");
+	/* view 0: big gear */
+	s_view_gear = view_box(s_gear_tile);
+	s_gear = ui_label(s_view_gear, &font_gear, C_TEXT, "N");
 	lv_obj_align(s_gear, LV_ALIGN_CENTER, 0, 4);
 
-	s_rpm = ui_label(s_gear_tile, &font_txt_m, C_TEXT_DIM, "0 RPM");
+	s_rpm = ui_label(s_view_gear, &font_txt_m, C_TEXT_DIM, "0 RPM");
 	lv_obj_align(s_rpm, LV_ALIGN_TOP_MID, 0, 10);
 
-	s_flag_text = ui_label(s_gear_tile, &font_txt_m, C_YELLOW, "");
+	s_flag_text = ui_label(s_view_gear, &font_txt_m, C_YELLOW, "");
 	lv_obj_align(s_flag_text, LV_ALIGN_BOTTOM_MID, 0, -10);
 
-	s_bar_brake = vbar(s_gear_tile, 12, C_RED);
-	s_bar_throttle = vbar(s_gear_tile, UI_MID_W - 12 - 8 - 4, C_GREEN);
+	s_bar_brake = vbar(s_view_gear, 12, C_RED);
+	s_bar_throttle = vbar(s_view_gear, UI_MID_W - 12 - 8 - 4, C_GREEN);
 
+	/* view 1: pedals of the last 5 s, gear small at the top right */
+	s_view_ped = view_box(s_gear_tile);
+	lv_obj_t *cap = ui_label(s_view_ped, &font_txt_s, C_TEXT_DIM, "PEDALS  5 S");
+	lv_obj_set_pos(cap, 12, 10);
+	s_ped_rpm = ui_label(s_view_ped, &font_txt_s, C_TEXT_DIM, "0 RPM");
+	lv_obj_set_pos(s_ped_rpm, 12, 30);
+	s_ped_gear = ui_label(s_view_ped, &font_num_m, C_TEXT, "N");   /* font_num_l has digits only */
+	lv_obj_align(s_ped_gear, LV_ALIGN_TOP_RIGHT, -12, 2);
+	ui_minitrace_create(&s_trace, s_view_ped, 10, 68, UI_MID_W - 24, 146);
+
+	s_dots = ui_dots_create(s_gear_tile, DASH_GEAR_VIEW_COUNT);
+	lv_obj_set_pos(s_dots, DOTS_X, DOTS_Y);
 }
 
 void ui_frame_create(lv_obj_t *scr) {
@@ -75,6 +114,7 @@ static void set_gear(char g) {
 		t[0] = 'N';
 	}
 	ui_set_text(s_gear, t);
+	ui_set_text(s_ped_gear, t);
 }
 
 void ui_common_intro(uint32_t delay_ms) {
@@ -93,8 +133,20 @@ static lv_color_t flag_color(uint8_t flags, const char **name) {
 }
 
 void ui_common_update(const dash_data_t *d, uint32_t now) {
-	(void) now;
+	uint8_t view = ui_settings()->race_gear_view;
+	if (view != s_shown_view) {
+		s_shown_view = view;
+		ui_set_hidden(s_view_gear, view != DASH_GEAR_VIEW_GEAR);
+		ui_set_hidden(s_view_ped, view != DASH_GEAR_VIEW_PEDALS);
+		ui_dots_set(s_dots, view);
+		ui_minitrace_hidden(&s_trace);
+	}
 	set_gear(d->gear);
+	if (view == DASH_GEAR_VIEW_PEDALS) {
+		ui_set_textf(s_ped_rpm, "%u RPM", (unsigned) d->rpm);
+		ui_minitrace_update(&s_trace, ui_trace(), d, now);
+		return;
+	}
 	ui_set_textf(s_rpm, "%u RPM", (unsigned) d->rpm);
 
 	lv_bar_set_value(s_bar_brake, d->brake, LV_ANIM_ON);
