@@ -46,7 +46,7 @@ Schalter in `platformio.ini` (`build_flags`):
 | Flag | Standard | Bedeutung |
 |---|---|---|
 | `ADW_CAN_TX_GPIO` / `ADW_CAN_RX_GPIO` | 33 / 31 | CAN-Pins (wie im alten Sketch) |
-| `ADW_FW_MAJOR/MINOR/BUGFIX` | 1.11.0 | Version für UDS-DID 0x0002 (mit `ADW_FW_VERSION` fürs Startbild gleich halten) |
+| `ADW_FW_MAJOR/MINOR/BUGFIX` | 1.12.0 | Version für UDS-DID 0x0002 (mit `ADW_FW_VERSION` fürs Startbild gleich halten) |
 | `ADW_BRIGHTNESS` | 100 | Hintergrundbeleuchtung in % |
 
 ## Aufbau
@@ -131,7 +131,7 @@ BOX IN = volle Runden, die der Sprit noch reicht.
 **Auf den Seiten 2–7:** Flaggen als farbiger Bildschirmrand (Blau blinkt, Zielflagge wechselt schwarz/weiß).
 Ändern sich TC, ABS, BB, MAP oder Bitepoint, springt für 1,5 s eine große Karte auf. In der Boxengasse ersetzt
 eine pinke Karte die Mitte: Geschwindigkeit groß, „LIMITER ON“ oder blinkend „LIMITER OFF“. Schaltblitz ab
-97 % Drehzahl in der Art der jeweiligen Seite (RACE ab 1.10.0 gar nicht mehr, das machen die echten LEDs). Die Original-Seiten 0/1 behalten ihre eigenen Anzeigen.
+97 % Drehzahl in der Art der jeweiligen Seite (RACE: Einstellung SHIFT CUE, ab 1.12.0). Die Original-Seiten 0/1 behalten ihre eigenen Anzeigen.
 
 ### F1 2026 (ab 1.4.0, Seite 4)
 
@@ -152,7 +152,9 @@ das Skript rechnet mit 4 MJ (`ERS_MAX_J`). Die Namen der SimHub-Rohdaten im Skri
 ### RACE ohne Schaltlicht, mit Info-Leiste (ab 1.10.0, Seite 2)
 
 Das AdvancedDisplayWheel hat direkt über dem Display echte Shift-LEDs. Die RACE-Seite zeigt deshalb kein eigenes
-Schaltlicht mehr: kein Drehzahlbalken, kein Blinken der Gang-Kachel. Die Drehzahl steht weiter als Zahl in der Gang-Kachel.
+Schaltlicht mehr: kein Drehzahlbalken. Die Drehzahl steht weiter als Zahl in der Gang-Kachel. Am Schaltpunkt (97 %) zeigt
+die Gang-Kachel je nach Einstellung **SHIFT CUE** (ab 1.12.0; 1.10.0 und 1.11.0 hatten gar nichts) einen blauen Rahmen (FRAME,
+Standard), zusätzlich blinkend wie bis 1.9 (FRAME + FLASH) oder nichts (OFF), in beiden Ansichten der Kachel.
 An der Stelle des Balkens steht eine Info-Leiste:
 
 | Feld | Inhalt |
@@ -242,11 +244,12 @@ Meldungen erscheinen als Banner oben (800 × 80, gleitet ein, Akzentfarbe je Art
 | Flaggen | Bit in 0x201 Byte 6 steigt (Ziel, schwarz, gelb, blau, weiß, grün) | ein/aus |
 | RADIO LINK / TELEMETRY LOST | Funk bzw. SimHub weg, nachdem sie 5 s da waren | ein/aus |
 
-Außerdem: Banner-Zeit 2–6 s, Display-Helligkeit 10–100 %. Bedienung wie auf der Kupplungs-Seite mit dem linken großen Encoder
+Außerdem: Banner-Zeit 2–6 s, Display-Helligkeit 10–100 %, SHIFT CUE (Schaltpunkt auf der RACE-Gang-Kachel: OFF / FRAME /
+FRAME + FLASH, ab 1.12.0; dafür sind die Zeilen rechts etwas flacher, 6 statt 5 Felder). Bedienung wie auf der Kupplungs-Seite mit dem linken großen Encoder
 (kurz drücken = nächstes Feld, drehen = ändern, rechts = ein); beim Ändern erscheint ein Beispiel-Banner. Gespeichert
 im NVS (`display/settings`, 1,5 s nach der letzten Änderung), die Helligkeit gilt sofort.
 
-**Per UDS (ab 1.9.0, Desktop-App):** dieselben Werte als DIDs 0x2020–0x2029 (`src/DisplaySettings.cpp`,
+**Per UDS (ab 1.9.0, Desktop-App):** dieselben Werte als DIDs 0x2020–0x202C (`src/DisplaySettings.cpp`,
 docs/settings-dids.md), schreiben nach SecurityAccess. Ein Schreibzugriff wirkt wie eine Änderung auf der Seite
 (`ui_settings_update`): Helligkeit sofort, NVS 1,5 s später. Ungültige Werte (außerhalb der Bereiche und Schritte der
 Seite) lehnt das Display mit NRC 0x31 ab.

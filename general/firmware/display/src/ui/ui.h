@@ -240,7 +240,8 @@ typedef struct {
 	uint8_t brightness;    /* display backlight % */
 	uint8_t race_gear_view; /* RACE gear tile, DASH_GEAR_VIEW_* (tap on the tile) */
 	uint8_t race_tyre_view; /* RACE tyre tile, DASH_TYRE_VIEW_* (tap on the tile) */
-	uint8_t reserved[3];
+	uint8_t shift_cue;      /* RACE gear tile at the shift point, DASH_SHIFT_* */
+	uint8_t reserved[2];
 } dash_settings_t;
 /* views of the RACE tiles (since 1.11.0; 0 = as before, so stored settings of older versions fit) */
 #define DASH_GEAR_VIEW_GEAR    0u
@@ -250,6 +251,12 @@ typedef struct {
 #define DASH_TYRE_VIEW_BRAKES  1u
 #define DASH_TYRE_VIEW_PEDALS  2u
 #define DASH_TYRE_VIEW_COUNT   3u
+/* shift point on the RACE gear tile (rpm_pct >= 97), besides the real LEDs. Values in this order so that
+   0 (stored settings of older versions) is the default FRAME */
+#define DASH_SHIFT_FRAME       0u   /* blue frame */
+#define DASH_SHIFT_BLINK       1u   /* blue frame, tile flashes (as up to 1.9) */
+#define DASH_SHIFT_OFF         2u
+#define DASH_SHIFT_COUNT       3u
 #define DASH_SETTINGS_VERSION 1u
 
 void ui_settings_defaults(dash_settings_t *s);

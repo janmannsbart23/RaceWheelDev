@@ -54,6 +54,7 @@ static void clamp(dash_settings_t *s) {
 	if (s->brightness < 10 || s->brightness > 100) s->brightness = 100;
 	if (s->race_gear_view >= DASH_GEAR_VIEW_COUNT) s->race_gear_view = DASH_GEAR_VIEW_GEAR;
 	if (s->race_tyre_view >= DASH_TYRE_VIEW_COUNT) s->race_tyre_view = DASH_TYRE_VIEW_TYRES;
+	if (s->shift_cue >= DASH_SHIFT_COUNT) s->shift_cue = DASH_SHIFT_FRAME;
 }
 
 const dash_settings_t *ui_settings(void) {
@@ -94,17 +95,17 @@ bool ui_settings_take(dash_settings_t *out) {
 /* ---------------------------------------------------------------- fields */
 typedef enum {
 	F_LAP, F_FUEL, F_INVALID, F_POSITION, F_TYRES,
-	F_BRAKES, F_FLAGS, F_LINK, F_BANNER, F_BRIGHT,
+	F_BRAKES, F_FLAGS, F_LINK, F_BANNER, F_BRIGHT, F_SHIFT,
 	F_COUNT
 } field_t;
 
 static const char *const FIELD_NAME[F_COUNT] = {
 	"LAP TIMES", "LOW FUEL", "LAP INVALID", "POSITION", "TYRES HOT",
-	"BRAKES HOT", "FLAGS", "LINK LOST", "BANNER TIME", "BRIGHTNESS",
+	"BRAKES HOT", "FLAGS", "LINK LOST", "BANNER TIME", "BRIGHTNESS", "SHIFT CUE",
 };
 /* example banner while changing the field, -1 = none */
 static const int FIELD_PREVIEW[F_COUNT] = {
-	NT_BEST, NT_FUEL, NT_INVALID, NT_POSITION, NT_TYRES, NT_BRAKES, NT_FLAG, NT_LINK, NT_LAP, -1,
+	NT_BEST, NT_FUEL, NT_INVALID, NT_POSITION, NT_TYRES, NT_BRAKES, NT_FLAG, NT_LINK, NT_LAP, -1, -1,
 };
 
 static bool is_on(field_t f) {
@@ -118,6 +119,7 @@ static bool is_on(field_t f) {
 	case F_BRAKES: return s->brake_hot_10 != 0;
 	case F_FLAGS: return s->flags;
 	case F_LINK: return s->link;
+	case F_SHIFT: return s->shift_cue != DASH_SHIFT_OFF;
 	default: return true;
 	}
 }
@@ -140,6 +142,9 @@ static void field_text(field_t f, char *buf, size_t len) {
 		break;
 	case F_BANNER: snprintf(buf, len, "%u S", (unsigned) s->banner_s); break;
 	case F_BRIGHT: snprintf(buf, len, "%u %%", (unsigned) s->brightness); break;
+	case F_SHIFT:
+		snprintf(buf, len, "%s", s->shift_cue == DASH_SHIFT_OFF ? "OFF" : s->shift_cue == DASH_SHIFT_BLINK ? "FRAME + FLASH" : "FRAME");
+		break;
 	default: snprintf(buf, len, "%s", is_on(f) ? "ON" : "OFF"); break;
 	}
 }
@@ -158,6 +163,16 @@ static int clampi(int v, int lo, int hi) {
 	return v < lo ? lo : (v > hi ? hi : v);
 }
 
+/* shift cue turned in the order OFF - FRAME - FRAME + FLASH (stored values: DASH_SHIFT_*) */
+static const uint8_t SHIFT_ORDER[DASH_SHIFT_COUNT] = { DASH_SHIFT_OFF, DASH_SHIFT_FRAME, DASH_SHIFT_BLINK };
+static uint8_t shift_step(uint8_t v, int steps) {
+	int idx = 0;
+	for (int i = 0; i < (int) DASH_SHIFT_COUNT; i++) {
+		if (SHIFT_ORDER[i] == v) idx = i;
+	}
+	return SHIFT_ORDER[clampi(idx + steps, 0, DASH_SHIFT_COUNT - 1)];
+}
+
 static void change(field_t f, int steps) {
 	dash_settings_t *s = &s_set;
 	ui_settings();
@@ -172,6 +187,7 @@ static void change(field_t f, int steps) {
 	case F_LINK: s->link = steps > 0; break;
 	case F_BANNER: s->banner_s = (uint8_t) clampi(s->banner_s + steps, 2, 6); break;
 	case F_BRIGHT: s->brightness = (uint8_t) clampi(s->brightness + steps * 10, 10, 100); break;
+	case F_SHIFT: s->shift_cue = shift_step(s->shift_cue, steps); break;
 	default: break;
 	}
 	s_set_dirty = true;
@@ -232,7 +248,9 @@ void ui_page_settings_track(const dash_data_t *d, uint32_t now, bool active) {
 
 /* ---------------------------------------------------------------- page */
 #define ST_COL_W 368
-#define ST_ROW_H 56
+#define ST_ROW_H 46      /* left 5 fields (notifications), right 6 (more notifications, display) */
+#define ST_ROW_GAP 10
+#define ST_LEFT  5
 #define ST_X0    24
 #define ST_X1    (UI_W - 24 - ST_COL_W)
 #define ST_Y0    74
@@ -255,8 +273,8 @@ lv_obj_t *ui_page_settings_create(lv_obj_t *scr) {
 	lv_obj_set_pos(c1, ST_X1 + 2, 62);
 
 	for (int i = 0; i < F_COUNT; i++) {
-		int32_t x = i < 5 ? ST_X0 : ST_X1;
-		int32_t y = ST_Y0 + 8 + (i % 5) * (ST_ROW_H + 16);
+		int32_t x = i < ST_LEFT ? ST_X0 : ST_X1;
+		int32_t y = ST_Y0 + 8 + (i < ST_LEFT ? i : i - ST_LEFT) * (ST_ROW_H + ST_ROW_GAP);
 		s_tile[i] = ui_tile(v, x, y, ST_COL_W, ST_ROW_H);
 		s_name[i] = ui_label(s_tile[i], &font_txt_m, C_TEXT_DIM, FIELD_NAME[i]);
 		lv_obj_align(s_name[i], LV_ALIGN_LEFT_MID, 16, 0);

@@ -81,6 +81,7 @@ Funk zum PC, der Lenkrad-ESP leitet vom Lenkrad-CAN nur `0x1144xxxx` weiter).
 | 0x2029 | brightness | u8 | 10–100 % in 10er-Schritten | Helligkeit |
 | 0x202A | race_gear_view | u8 | 0 Gang, 1 Pedale | RACE-Seite, Gang-Kachel (ab 1.11.0, sonst durch Antippen) |
 | 0x202B | race_tyre_view | u8 | 0 Reifen, 1 Bremse, 2 Pedale | RACE-Seite, Reifen-Kachel (ab 1.11.0, sonst durch Antippen) |
+| 0x202C | shift_cue | u8 | 0 Rahmen, 1 Rahmen + Blinken, 2 aus | RACE-Seite, Gang-Kachel am Schaltpunkt (ab 1.12.0; 0 = Standard, damit alte Einstellungen passen) |
 
 Die Seite am Display liest dieselben Variablen; eine Änderung aus der App erscheint dort beim
 nächsten Öffnen der Seite.

@@ -99,6 +99,10 @@ UDS_EXPOSE_GETSET(0x202A, "race_gear_view", []() { return (uint8_t) Cur().race_g
 			return v < DASH_GEAR_VIEW_COUNT && Modify([v](dash_settings_t &s) { s.race_gear_view = v; return true; });
 		});
 
+/* shift point on the RACE gear tile: 0 blue frame, 1 frame + flashing tile, 2 off */
+UDS_EXPOSE_GETSET(0x202C, "shift_cue", []() { return (uint8_t) Cur().shift_cue; },
+		[](uint8_t v) { return v < DASH_SHIFT_COUNT && Modify([v](dash_settings_t &s) { s.shift_cue = v; return true; }); });
+
 /* 0 tyres, 1 brake temperature, 2 pedals */
 UDS_EXPOSE_GETSET(0x202B, "race_tyre_view", []() { return (uint8_t) Cur().race_tyre_view; },
 		[](uint8_t v) {

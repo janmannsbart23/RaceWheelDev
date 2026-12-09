@@ -289,6 +289,13 @@ int main(void) {
 		ui_settings_update(&vs); run(300); save_bmp("d5_race_tyre_brakes");
 		vs.race_tyre_view = DASH_TYRE_VIEW_TYRES;
 		ui_settings_update(&vs); run(300);
+
+		/* shift cue setting: frame + flash (two frames, one of them flashing), off */
+		uint8_t rp = s_d.rpm_pct; s_d.rpm_pct = 98;
+		vs.shift_cue = DASH_SHIFT_BLINK; ui_settings_update(&vs);
+		run(300); save_bmp("d6_race_shift_flash_a"); run(75); save_bmp("d6_race_shift_flash_b");
+		vs.shift_cue = DASH_SHIFT_OFF; ui_settings_update(&vs); run(100); save_bmp("d7_race_shift_off");
+		vs.shift_cue = DASH_SHIFT_FRAME; ui_settings_update(&vs); s_d.rpm_pct = rp; run(100);
 	}
 
 	puts("Settings tabs INFO and TEST:");

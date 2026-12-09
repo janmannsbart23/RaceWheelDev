@@ -12,6 +12,9 @@
  * The RACE page has no shift light of its own (since 1.10.0): no RPM bar and no flashing gear tile, the
  * AdvancedDisplayWheel shows it with the real LEDs directly above the display. RPM stays as a number.
  *
+ * Shift point (rpm_pct >= SHIFT_PCT): setting SHIFT CUE (shift_cue) - blue frame (default), frame + flashing
+ * tile (as up to 1.9) or off. In both views of the tile.
+ *
  * Tap on the gear tile: gear <-> throttle/brake of the last 5 s (since 1.11.0). The view is a setting
  * (race_gear_view) and so stays after a restart; the dots at the bottom right show which view is on.
  */
@@ -20,6 +23,7 @@
 #define GEAR_H          276     /* ends at y 336 like the best lap tile, room for the speed */
 #define DOTS_X          (UI_MID_W - 12 - 22 - 4)
 #define DOTS_Y          (GEAR_H - 24)
+#define SHIFT_PCT       97      /* shift point */
 
 static lv_obj_t *s_gear_tile;
 static lv_obj_t *s_view_gear, *s_view_ped, *s_dots;
@@ -142,6 +146,14 @@ void ui_common_update(const dash_data_t *d, uint32_t now) {
 		ui_minitrace_hidden(&s_trace);
 	}
 	set_gear(d->gear);
+
+	/* shift point */
+	uint8_t cue = ui_settings()->shift_cue;
+	bool shift = cue != DASH_SHIFT_OFF && d->rpm_pct >= SHIFT_PCT;
+	bool flash = shift && cue == DASH_SHIFT_BLINK && ((now / 70u) & 1u);
+	ui_set_bg(s_gear_tile, flash ? lv_color_hex(0x0B2A66) : C_TILE);
+	lv_obj_set_style_border_color(s_gear_tile, shift ? C_BLUE : C_LINE, 0);
+
 	if (view == DASH_GEAR_VIEW_PEDALS) {
 		ui_set_textf(s_ped_rpm, "%u RPM", (unsigned) d->rpm);
 		ui_minitrace_update(&s_trace, ui_trace(), d, now);
