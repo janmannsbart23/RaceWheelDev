@@ -291,7 +291,7 @@ export function createSimulator({ wheel = 5, loss = 0.002 } = {}) {
 	const st = {
 		bite: 42, ledIntro: 1, ledMax: 1500, page: 2,
 		cl: { lr: 410, lp: 3620, rr: 380, rp: 3710, dz: 3 },
-		disp: { lap: 1, fuel: 2, invalid: true, pos: true, tyre: 110, brake: 700, flags: true, link: true, banner: 3, bright: 80 },
+		disp: { lap: 1, fuel: 2, invalid: true, pos: true, tyre: 110, brake: 700, flags: true, link: true, banner: 3, bright: 80, gearView: 0, tyreView: 0, shiftCue: 0 },
 		radio: { rx: 18233, lost: 41, tx: 9412, fail: 3, retry: 57, full: 0, dup: 12, q: 0, canFail: 0, busoff: 0, restarts: 0, state: 0 },
 		buttons: 0n, rawL: 0, rawR: 0,
 		leds: { ram: { ...LED_DEFAULTS }, flash: { ...LED_DEFAULTS } },
@@ -407,6 +407,9 @@ export function createSimulator({ wheel = 5, loss = 0.002 } = {}) {
 			{ did: 0x2027, name: 'n_link', type: T.bool, access: RW, get: () => D.link, set: (v) => { D.link = v; } },
 			{ did: 0x2028, name: 'banner_s', type: T.u8, access: RW, get: () => D.banner, set: set(D, 'banner', 2, 6) },
 			{ did: 0x2029, name: 'brightness', type: T.u8, access: RW, get: () => D.bright, set: set(D, 'bright', 10, 100) },
+			{ did: 0x202A, name: 'race_gear_view', type: T.u8, access: RW, get: () => D.gearView, set: set(D, 'gearView', 0, 1) },
+			{ did: 0x202B, name: 'race_tyre_view', type: T.u8, access: RW, get: () => D.tyreView, set: set(D, 'tyreView', 0, 2) },
+			{ did: 0x202C, name: 'shift_cue', type: T.u8, access: RW, get: () => D.shiftCue, set: set(D, 'shiftCue', 0, 2) },
 		];
 		n.byDid = new Map(n.dids.map((d) => [d.did, d]));
 		nodes.push(n);

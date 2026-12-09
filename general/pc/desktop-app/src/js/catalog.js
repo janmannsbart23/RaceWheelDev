@@ -101,7 +101,7 @@ export const SETTING_GROUPS = [
 	{ id: 'clutch', title: 'Kupplung', hint: 'Wie die Seite CLUTCH SETUP am Display (Multiswitch-Stellung 6).' },
 	{ id: 'leds', title: 'LEDs', hint: 'Startanimation und Stromgrenze der LED-Kette am Lenkrad-ESP.' },
 	{ id: 'notify', title: 'Meldungen', hint: 'Banner am Display, wie die Seite SETTINGS (Multiswitch-Stellung 7).' },
-	{ id: 'display', title: 'Display', hint: 'Helligkeit, Banner-Zeit und gewählte Dashboard-Seite.' },
+	{ id: 'display', title: 'Display', hint: 'Helligkeit, Banner-Zeit, Dashboard-Seite und Ansichten der RACE-Seite.' },
 ];
 
 const ALL = () => true;
@@ -151,6 +151,12 @@ export const SETTINGS = [
 		control: 'slider', min: 2, max: 6, unit: 's', when: DISPLAY },
 	{ key: 'brightness', dev: DEV.DISPLAY, did: 0x2029, type: 'u8', group: 'display', label: 'Helligkeit',
 		control: 'slider', min: 10, max: 100, step: 10, unit: '%', when: DISPLAY },
+	{ key: 'raceGearView', dev: DEV.DISPLAY, did: 0x202A, type: 'u8', group: 'display', label: 'RACE: Gang-Kachel',
+		control: 'select', options: [[0, 'Gang'], [1, 'Pedal-Verlauf 5 s']], when: DISPLAY },
+	{ key: 'raceTyreView', dev: DEV.DISPLAY, did: 0x202B, type: 'u8', group: 'display', label: 'RACE: Reifen-Kachel',
+		control: 'select', options: [[0, 'Reifen'], [1, 'Bremstemperatur'], [2, 'Pedal-Verlauf 5 s']], when: DISPLAY },
+	{ key: 'shiftCue', dev: DEV.DISPLAY, did: 0x202C, type: 'u8', group: 'display', label: 'RACE: Schaltpunkt',
+		control: 'select', options: [[0, 'Rahmen'], [1, 'Rahmen + Blinken'], [2, 'Aus']], when: DISPLAY },
 ];
 
 /* Nur lesbare Live-Werte für die Kupplungs-Kalibrierung (STM32) */
